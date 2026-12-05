@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drum Machine — Godflesh Industrial Metal</title>
+  <meta name="description" content="Godflesh-inspired industrial metal drum machine with 6 synthesized percussion voices, A/B 16-step sequencer, gated warehouse reverb, overdrive, global pitch-down, and live trigger pads." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0c0e;
+      color: #e5e7eb;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .tolex-bg {
+      background-color: #0b0c0e;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 0);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+    }
+
+    .amp-chassis {
+      background: linear-gradient(180deg, #1b1e24 0%, #13151a 48%, #0f1115 100%);
+      border: 1px solid #2e333d;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    .brushed-plate {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.016) 0px,
+          rgba(255, 255, 255, 0.016) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #232730 0%, #171a20 100%);
+      border-bottom: 1px solid #2d323c;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .amp-grille {
+      background-color: #08090b;
+      background-image:
+        radial-gradient(circle at center, #1a1d24 1.2px, transparent 1.3px);
+      background-size: 6px 6px;
+      box-shadow:
+        inset 0 3px 10px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .led-display-well {
+      background: linear-gradient(180deg, #07080a 0%, #0d0f13 100%);
+      border: 1px solid #2a2f38;
+      box-shadow:
+        inset 0 4px 16px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .rack-screw {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7b8494, #2b303a 65%, #121418 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .rack-screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background: #0d0f12;
+      transform: translateY(-50%) rotate(-28deg);
+    }
+
+    .metal-btn {
+      background: linear-gradient(180deg, #2c313c 0%, #1c2028 100%);
+      border: 1px solid #3c424f;
+      color: #e5e7eb;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.07s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .metal-btn:hover {
+      background: linear-gradient(180deg, #353b48 0%, #232832 100%);
+      border-color: #525a6a;
+    }
+
+    .metal-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    .metal-btn-active {
+      background: linear-gradient(180deg, #4b181b 0%, #2a0d0f 100%);
+      border-color: #b91c1c;
+      color: #fef2f2;
+      box-shadow:
+        inset 0 1px 0 rgba(248, 113, 113, 0.25),
+        0 0 10px rgba(220, 38, 38, 0.22);
+    }
+
+    .metal-btn-active:hover {
+      background: linear-gradient(180deg, #5c1d21 0%, #351013 100%);
+      border-color: #dc2626;
+    }
+
+    .metal-btn-amber {
+      background: linear-gradient(180deg, #4f310f 0%, #2b1a07 100%);
+      border-color: #d97706;
+      color: #fef3c7;
+      box-shadow:
+        inset 0 1px 0 rgba(251, 191, 36, 0.25),
+        0 0 8px rgba(217, 119, 6, 0.25);
+    }
+
+    .stomp-play {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 55%, #7f1d1d 100%);
+      border: 1px solid #ef4444;
+      color: #ffffff;
+      box-shadow:
+        0 4px 14px rgba(185, 28, 28, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stomp-play:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        0 6px 18px rgba(220, 38, 38, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .stomp-play:active {
+      transform: translateY(1px);
+    }
+
+    .stomp-play.is-playing {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border-color: #f59e0b;
+      box-shadow:
+        0 4px 16px rgba(245, 158, 11, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .bpm-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: #ff3b3b;
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 0 4px rgba(239, 68, 68, 0.75);
+      letter-spacing: 0.04em;
+    }
+
+    .amber-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: #fbbf24;
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    input[type="range"].amp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #0a0b0e;
+      border-radius: 4px;
+      border: 1px solid #2d323c;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+      outline: none;
+    }
+
+    input[type="range"].amp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 20px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d1d5db 0%, #6b7280 48%, #374151 100%);
+      border: 1px solid #111317;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].amp-slider::-moz-range-thumb {
+      width: 18px;
+      height: 20px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d1d5db 0%, #6b7280 48%, #374151 100%);
+      border: 1px solid #111317;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    .rack-module {
+      background: linear-gradient(180deg, #171a21 0%, #12141a 100%);
+      border: 1px solid #292e38;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .rack-tab {
+      border-bottom: 2px solid transparent;
+      color: #9ca3af;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .rack-tab:hover {
+      color: #f3f4f6;
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+    .rack-tab.active {
+      color: #f87171;
+      border-bottom-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.07);
+    }
+
+    .jewel-lamp {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6b1d1d, #2a0a0a 70%);
+      border: 1px solid #4b5563;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+      transition: all 0.12s ease;
+    }
+    .jewel-lamp.active {
+      background: radial-gradient(circle at 35% 35%, #fecaca, #ef4444 55%, #991b1b 100%);
+      border-color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.95), 0 0 4px rgba(254, 202, 202, 0.8);
+    }
+
+    .amp-input {
+      background-color: #0b0d11;
+      border: 1px solid #323845;
+      color: #f3f4f6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .amp-input:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+    }
+
+    /* Step Sequencer Grid Cells */
+    .step-cell {
+      height: 28px;
+      border-radius: 3px;
+      border: 1px solid #2b303b;
+      background: linear-gradient(180deg, #1b1f27 0%, #13161c 100%);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.05s ease, border-color 0.08s ease, box-shadow 0.08s ease;
+      padding: 0;
+    }
+
+    .step-cell.beat-alt {
+      background: linear-gradient(180deg, #232732 0%, #191c24 100%);
+      border-color: #353b48;
+    }
+
+    .step-cell:hover {
+      border-color: #6b7280;
+    }
+
+    /* Normal Hit (Amber LED) */
+    .step-cell[data-val="1"] {
+      background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+      border-color: #f59e0b;
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.35), 0 0 8px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Accent Hit (Molten Crimson LED) */
+    .step-cell[data-val="2"] {
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      border-color: #fca5a5;
+      box-shadow: inset 0 1px 0 rgba(254, 226, 226, 0.45), 0 0 10px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Playhead Column Highlight */
+    .step-cell.step-now {
+      border-color: #f3f4f6 !important;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+      transform: scale(1.06);
+      z-index: 2;
+    }
+
+    .step-cell.step-disabled {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .step-led-dot {
+      height: 5px;
+      border-radius: 2px;
+      background-color: #1f232c;
+      transition: background-color 0.06s ease, box-shadow 0.06s ease;
+    }
+    .step-led-dot.lit {
+      background-color: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+    }
+    .step-led-dot.beat-mark {
+      background-color: #374151;
+    }
+
+    /* Live Trigger Pad */
+    .trigger-pad {
+      background: linear-gradient(180deg, #242832 0%, #15181f 100%);
+      border: 1px solid #3c4252;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.05s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .trigger-pad:active, .trigger-pad.pad-hit {
+      transform: scale(0.97);
+      border-color: #ef4444;
+      background: linear-gradient(180deg, #4b181b 0%, #240c0e 100%);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), inset 0 1px 0 rgba(254, 202, 202, 0.25);
+    }
+
+    /* Chassis Strobe */
+    .flash-ring {
+      transition: box-shadow 0.13s ease-out;
+    }
+    .flash-ring.hit-heavy {
+      box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.78), 0 0 24px rgba(239, 68, 68, 0.28);
+    }
+  </style>
+</head>
+<body class="tolex-bg min-h-screen p-2 sm:p-3 flex justify-center items-start">
+
+  <main id="amp-chassis" class="amp-chassis flash-ring w-full max-w-2xl rounded-lg overflow-hidden">
+
+    <!-- TOP FACEPLATE HEADER -->
+    <header class="brushed-plate px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="rack-screw" aria-hidden="true"></span>
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Industrial Gear / Hammer Emblem -->
+          <svg class="w-5 h-5 text-red-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.2 2.6 3.3-.6.6 3.3L21 9.5l-1.7 3 1.7 3-2.9 2.2-.6 3.3-3.3-.6L12 22l-2.2-2.6-3.3.6-.6-3.3L3 15.5l1.7-3L3 9.5l2.9-2.2.6-3.3 3.3.6L12 2zm0 6a4 4 0 100 8 4 4 0 000-8z" />
+          </svg>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-black tracking-widest uppercase text-zinc-100 leading-none truncate">
+              DRUM MACHINE <span class="text-red-500 font-bold">HR-89</span>
+            </h1>
+            <p class="text-xs text-zinc-400 tracking-wider uppercase mt-0.5 truncate">
+              Industrial Metal 12-Bit Drum Machine
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="btn-accent-brush" type="button" title="Toggle Accent Paint mode (or hold Shift while clicking steps)"
+          class="metal-btn px-2 py-1 rounded text-xs font-semibold tracking-wide uppercase flex items-center gap-1.5">
+          <span id="accent-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span>Accent</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 pl-1.5 border-l border-zinc-700">
+          <span id="power-jewel" class="jewel-lamp" title="Machine state"></span>
+          <span id="status-label" class="text-xs font-mono uppercase tracking-wider text-zinc-400 hidden sm:inline">STBY</span>
+        </div>
+        <span class="rack-screw hidden sm:inline-block" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <!-- MAIN RACK BODY -->
+    <div class="p-3 space-y-3">
+
+      <!-- DISPLAY & REAL-TIME OSCILLOSCOPE MODULE -->
+      <section aria-label="Tempo readout and oscilloscope" class="led-display-well rounded-md p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-zinc-800/90 pb-2">
+          <div class="flex items-center gap-2">
+            <span id="display-preset-name" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-amber-400 font-bold uppercase">STREET GRIND</span>
+            <span id="display-bank-badge" class="px-2 py-0.5 rounded bg-red-950/90 border border-red-800 text-red-300 font-bold uppercase">A→B</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="display-pitch-readout" class="text-zinc-300">PITCH <strong class="text-red-400">-4st</strong></span>
+            <span id="display-step-counter" class="amber-readout font-bold tracking-wider">BAR A · 01/16</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <!-- Giant LED BPM Readout -->
+          <div class="sm:col-span-5 flex flex-col items-center sm:items-start justify-center py-0.5">
+            <div class="flex items-baseline gap-2">
+              <span id="bpm-value" class="bpm-readout text-5xl sm:text-6xl font-black leading-none select-none">84</span>
+              <div class="flex flex-col">
+                <span class="text-xs font-mono font-bold text-red-400 uppercase tracking-widest">BPM</span>
+                <span id="fx-summary-label" class="text-xs font-mono text-zinc-400">DRV 68 · VRB 62</span>
+              </div>
+            </div>
+            <div id="tempo-marking" class="text-xs font-mono uppercase tracking-widest text-zinc-400 mt-1">
+              STREETCLEANER SLUDGE
+            </div>
+          </div>
+
+          <!-- Real-Time AnalyserNode Waveform Canvas -->
+          <div class="sm:col-span-7 amp-grille rounded border border-zinc-800 p-1.5">
+            <canvas id="scope-canvas" class="w-full h-24 block rounded-sm"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSPORT & QUICK MACRO STRIP -->
+      <section aria-label="Transport and tempo controls" class="rack-module rounded-md p-3 space-y-3">
+        <div class="grid grid-cols-12 gap-2">
+          <button id="btn-play-stop" type="button"
+            class="stomp-play col-span-6 sm:col-span-6 py-2.5 px-3 rounded-md font-black tracking-widest uppercase text-sm flex items-center justify-center gap-2">
+            <svg id="icon-play" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-stop" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h12v12H6z" />
+            </svg>
+            <span id="play-stop-text">RUN MACHINE</span>
+          </button>
+
+          <!-- Bank A / B / Chain Selector -->
+          <div class="col-span-6 sm:col-span-6 grid grid-cols-3 gap-1.5">
+            <button id="btn-bank-a" type="button" class="metal-btn py-2 rounded-md text-xs font-mono font-bold uppercase">PAT A</button>
+            <button id="btn-bank-b" type="button" class="metal-btn py-2 rounded-md text-xs font-mono font-bold uppercase">PAT B</button>
+            <button id="btn-bank-chain" type="button" class="metal-btn metal-btn-active py-2 rounded-md text-xs font-mono font-bold uppercase" title="Chain Pattern A into Pattern B (2-bar loop)">A→B</button>
+          </div>
+        </div>
+
+        <!-- BPM Slider + Quick Industrial Macros -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <div class="sm:col-span-7 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono text-zinc-400">
+              <span>55 DIRGE</span>
+              <span>90 GRIND</span>
+              <span>130 PURE</span>
+              <span>180 POUND</span>
+            </div>
+            <input id="bpm-slider" type="range" min="55" max="180" step="1" value="84" class="amp-slider" aria-label="Tempo BPM slider" />
+          </div>
+
+          <div class="sm:col-span-5 grid grid-cols-4 gap-1.5">
+            <button type="button" data-bpm-delta="-5" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">-5</button>
+            <button type="button" data-bpm-delta="-1" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">-1</button>
+            <button type="button" data-bpm-delta="1" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">+1</button>
+            <button type="button" data-bpm-delta="5" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">+5</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16-STEP INDUSTRIAL SEQUENCER MATRIX -->
+      <section aria-label="16-step drum pattern sequencer" class="rack-module rounded-md p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-200">
+              Step Matrix <span id="editing-bank-label" class="text-red-400 font-mono">[EDIT: A]</span>
+            </h2>
+            <span class="text-xs text-zinc-400 hidden sm:inline">Click track name to hit · Shift+Click = Accent</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <label for="select-steps" class="text-xs font-mono text-zinc-400">STEPS</label>
+            <select id="select-steps" class="amp-input rounded px-1.5 py-1 text-xs font-bold cursor-pointer">
+              <option value="16" selected>16 (4/4)</option>
+              <option value="12">12 (6/8)</option>
+              <option value="14">14 (7/8)</option>
+              <option value="8">8 (2/4)</option>
+            </select>
+            <button id="btn-mutate" type="button" title="Mutate current pattern with industrial variations" class="metal-btn px-2 py-1 rounded text-xs font-mono uppercase">Mutate</button>
+            <button id="btn-clear-pat" type="button" title="Clear active pattern" class="metal-btn px-2 py-1 rounded text-xs font-mono uppercase text-red-300">Clear</button>
+          </div>
+        </div>
+
+        <!-- Scroll-safe wrapper for narrow panes -->
+        <div class="w-full overflow-x-auto pb-1">
+          <div id="sequencer-matrix" class="min-w-[440px] space-y-1.5">
+            <!-- Step playhead LEDs row -->
+            <div class="grid items-center gap-1" style="grid-template-columns: 96px repeat(16, minmax(0, 1fr));">
+              <div class="text-xs font-mono text-zinc-500 uppercase pl-1">VOICE / M·S</div>
+              <div id="step-leds-container" class="contents"></div>
+            </div>
+            <!-- 6 Drum Voice Rows injected via JS -->
+            <div id="tracks-rows-container" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM TABBED RACK MODULE -->
+      <section aria-label="Industrial drum machine modules" class="rack-module rounded-md overflow-hidden">
+        <div role="tablist" class="flex border-b border-zinc-800 bg-zinc-950/60 overflow-x-auto whitespace-nowrap">
+          <button type="button" role="tab" aria-selected="true" data-tab="presets" class="rack-tab active flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Godflesh Beats
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="fx" class="rack-tab flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Drive &amp; Cavern FX
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="mixer" class="rack-tab flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            6-Ch Mixer
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="pads" class="rack-tab flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Live Pads
+          </button>
+        </div>
+
+        <!-- TAB 1: GODFLESH-INSPIRED PRESETS -->
+        <div id="tab-presets" class="p-3 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="presets-grid">
+            <button type="button" data-preset="street_grind" class="metal-btn metal-btn-active p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Street Grind</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">84 BPM · -4st · A→B</div>
+            </button>
+            <button type="button" data-preset="like_vermin" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-amber-400 uppercase">Like Vermin</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">96 BPM · -3st · A→B</div>
+            </button>
+            <button type="button" data-preset="christ_machine" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Christ Machine</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">74 BPM · -6st · Huge</div>
+            </button>
+            <button type="button" data-preset="pure_static" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-amber-400 uppercase">Pure Static</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">124 BPM · -2st · Motor</div>
+            </button>
+            <button type="button" data-preset="birmingham_steel" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Factory Steel</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">108 BPM · -5st · Toms</div>
+            </button>
+            <button type="button" data-preset="sludge_dirge" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-amber-400 uppercase">Sludge 6/8</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">72 BPM · 12-Stp · -7st</div>
+            </button>
+            <button type="button" data-preset="post_void" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Post Void</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">136 BPM · -1st · Cold</div>
+            </button>
+            <button type="button" data-preset="self_destruct" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Self Destruct</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">152 BPM · -3st · Pound</div>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/80">
+            <span class="text-xs text-zinc-400">Pattern Bank Utilities:</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-copy-ab" type="button" class="metal-btn px-2.5 py-1 rounded text-xs font-mono uppercase">Copy A → B</button>
+              <button id="btn-copy-ba" type="button" class="metal-btn px-2.5 py-1 rounded text-xs font-mono uppercase">Copy B → A</button>
+              <button id="btn-swap-ab" type="button" class="metal-btn px-2.5 py-1 rounded text-xs font-mono uppercase">Swap A ↔ B</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: INDUSTRIAL FX & PITCH -->
+        <div id="tab-fx" class="p-3 hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Master Overdrive / Fuzz -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="fx-drive" class="text-zinc-300 uppercase font-bold">Amp Drive / Fuzz</label>
+                <span id="val-fx-drive" class="text-red-400 font-bold">68%</span>
+              </div>
+              <input id="fx-drive" type="range" min="0" max="100" value="68" class="amp-slider" />
+            </div>
+
+            <!-- Warehouse Gated Reverb -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="fx-reverb" class="text-zinc-300 uppercase font-bold">Warehouse Reverb</label>
+                <span id="val-fx-reverb" class="text-amber-400 font-bold">62%</span>
+              </div>
+              <input id="fx-reverb" type="range" min="0" max="100" value="62" class="amp-slider" />
+            </div>
+
+            <!-- Global Kit Pitch-Down (Classic HR-16 Detune) -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="fx-pitch" class="text-zinc-300 uppercase font-bold">Global Kit Pitch</label>
+                <span id="val-fx-pitch" class="text-red-400 font-bold">-4 st</span>
+              </div>
+              <input id="fx-pitch" type="range" min="-12" max="6" step="1" value="-4" class="amp-slider" />
+            </div>
+
+            <!-- 12-Bit Grit / Lo-Fi Tone Filter -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="fx-grit" class="text-zinc-300 uppercase font-bold">12-Bit Grit Tone</label>
+                <span id="val-fx-grit" class="text-amber-400 font-bold">55%</span>
+              </div>
+              <input id="fx-grit" type="range" min="0" max="100" value="55" class="amp-slider" />
+            </div>
+
+            <!-- Machine Drag / Swing -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="fx-swing" class="text-zinc-300 uppercase font-bold">Machine Drag / Swing</label>
+                <span id="val-fx-swing" class="text-zinc-300 font-bold">8%</span>
+              </div>
+              <input id="fx-swing" type="range" min="0" max="35" value="8" class="amp-slider" />
+            </div>
+
+            <!-- Master Output Level -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="fx-master" class="text-zinc-300 uppercase font-bold">Master Output</label>
+                <span id="val-fx-master" class="text-zinc-300 font-bold">85%</span>
+              </div>
+              <input id="fx-master" type="range" min="0" max="100" value="85" class="amp-slider" />
+            </div>
+          </div>
+          <p class="text-xs text-zinc-400">
+            Signal Path: 6 Voices → Warehouse Gated Convolver → 12-Bit Grit Filter → High-Gain Fuzz Clipper → Bus Limiter. Detune Pitch below <strong class="text-zinc-200">-4 st</strong> and push <strong class="text-zinc-200">Drive + Reverb</strong> for classic Birmingham industrial weight.
+          </p>
+        </div>
+
+        <!-- TAB 3: 6-CHANNEL TRACK MIXER -->
+        <div id="tab-mixer" class="p-3 hidden">
+          <div id="mixer-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- TAB 4: LIVE TRIGGER PADS -->
+        <div id="tab-pads" class="p-3 hidden space-y-2.5">
+          <div id="live-pads-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          <p class="text-xs text-zinc-400">
+            Play drums live over the running loop using click/tap or keyboard keys <strong class="text-zinc-200">1–6</strong>.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- FOOTER BAR -->
+    <footer class="px-3 py-2 bg-zinc-950/90 border-t border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+      <div class="flex items-center gap-2">
+        <span class="rack-screw" aria-hidden="true"></span>
+        <span>KEYS: <strong class="text-zinc-200">SPACE</strong> Run · <strong class="text-zinc-200">1–6</strong> Trigger Pads · <strong class="text-zinc-200">↑/↓</strong> ±1 BPM · <strong class="text-zinc-200">A/B</strong> Bank</span>
+      </div>
+      <span class="text-zinc-500">HR-89 INDUSTRIAL ENGINE</span>
+    </footer>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================
+         TRACK DEFINITIONS & GODFLESH FACTORY PRESETS
+      ============================================================ */
+      const TRACKS = [
+        { id: "kick",  name: "KICK",   full: "Sub Industrial Kick",   key: "1", vol: 0.95, pitch: 0,  reverb: 0.28 },
+        { id: "snare", name: "SNARE",  full: "Gated Cavern Snare",    key: "2", vol: 0.90, pitch: 0,  reverb: 0.85 },
+        { id: "tom",   name: "LO TOM", full: "Tribal Floor Tom",      key: "3", vol: 0.82, pitch: 0,  reverb: 0.55 },
+        { id: "anvil", name: "ANVIL",  full: "Factory Scrap Clank",   key: "4", vol: 0.72, pitch: 0,  reverb: 0.78 },
+        { id: "ch",    name: "CL HAT", full: "12-Bit Closed Hat",     key: "5", vol: 0.65, pitch: 0,  reverb: 0.25 },
+        { id: "oh",    name: "OP HAT", full: "Industrial Open Crash", key: "6", vol: 0.68, pitch: 0,  reverb: 0.62 }
+      ];
+
+      // Pattern encoding helper: '.' = 0, 'x' = 1 (hit), 'X' = 2 (accent)
+      function parsePat(str) {
+        const clean = str.replace(/\s+/g, "");
+        const arr = new Array(16).fill(0);
+        for (let i = 0; i < Math.min(16, clean.length); i++) {
+          const c = clean[i];
+          arr[i] = c === "X" ? 2 : (c === "x" ? 1 : 0);
+        }
+        return arr;
+      }
+
+      function makeBank(map) {
+        const out = {};
+        TRACKS.forEach(t => {
+          out[t.id] = parsePat(map[t.id] || "................");
+        });
+        return out;
+      }
+
+      const PRESETS = {
+        street_grind: {
+          title: "STREET GRIND",
+          bpm: 84, steps: 16, pitch: -4, drive: 68, reverb: 62, grit: 55, swing: 8,
+          A: makeBank({
+            kick:  "X..x ..x. X... ..x.",
+            snare: ".... X... .... X...",
+            tom:   ".... ..x. ..x. ..x.",
+            anvil: "X... .... ..x. ....",
+            ch:    "x.x. x.x. x.x. x.x.",
+            oh:    ".... .... .... ..x."
+          }),
+          B: makeBank({
+            kick:  "X..x ..x. X.x. ....",
+            snare: ".... X... .... X..x",
+            tom:   ".... ..x. ..x. x.XX",
+            anvil: "X... .... X... ....",
+            ch:    "x.x. x.x. x.x. ....",
+            oh:    ".... .... .... X..."
+          })
+        },
+        like_vermin: {
+          title: "LIKE VERMIN",
+          bpm: 96, steps: 16, pitch: -3, drive: 72, reverb: 58, grit: 60, swing: 5,
+          A: makeBank({
+            kick:  "X.x. ..x. X.x. ..x.",
+            snare: ".... X... .... X...",
+            tom:   ".... .... .... ..x.",
+            anvil: ".... .... x... ....",
+            ch:    "x.x. x.x. x.x. x.x.",
+            oh:    "X... .... .... ...."
+          }),
+          B: makeBank({
+            kick:  "X.x. ..x. X.x. x...",
+            snare: ".... X... .... X.x.",
+            tom:   ".... ..x. .... ..XX",
+            anvil: ".... .... X... ....",
+            ch:    "x.x. x.x. x.x. ....",
+            oh:    ".... .... .... X..."
+          })
+        },
+        christ_machine: {
+          title: "CHRIST MACHINE",
+          bpm: 74, steps: 16, pitch: -6, drive: 80, reverb: 82, grit: 68, swing: 12,
+          A: makeBank({
+            kick:  "X... ..x. ..X. ....",
+            snare: ".... X... .... X...",
+            tom:   ".... .... x... ..x.",
+            anvil: "X... .... .... ..x.",
+            ch:    "x... x... x... x...",
+            oh:    ".... .... X... ...."
+          }),
+          B: makeBank({
+            kick:  "X... ..x. ..X. x...",
+            snare: ".... X... .... X...",
+            tom:   ".... ..x. x.x. ..XX",
+            anvil: "X... .... X... ....",
+            ch:    "x... x... x... ....",
+            oh:    ".... .... .... X..."
+          })
+        },
+        pure_static: {
+          title: "PURE STATIC",
+          bpm: 124, steps: 16, pitch: -2, drive: 62, reverb: 50, grit: 72, swing: 0,
+          A: makeBank({
+            kick:  "X... x.x. X... x...",
+            snare: ".... X... .... X...",
+            tom:   "..x. .... ..x. ....",
+            anvil: ".... ..x. .... ..X.",
+            ch:    "xxxx xxxx xxxx xxxx",
+            oh:    ".... .... x... ...."
+          }),
+          B: makeBank({
+            kick:  "X... x.x. X.x. x...",
+            snare: ".... X... .... X.x.",
+            tom:   "..x. .... ..x. ..xx",
+            anvil: "X... ..x. .... X...",
+            ch:    "xxxx xxxx xxxx xx..",
+            oh:    ".... .... .... ..X."
+          })
+        },
+        birmingham_steel: {
+          title: "FACTORY STEEL",
+          bpm: 108, steps: 16, pitch: -5, drive: 74, reverb: 70, grit: 58, swing: 10,
+          A: makeBank({
+            kick:  "X... ..x. X... ....",
+            snare: ".... X... .... X...",
+            tom:   "x.x. ..x. x.x. ..x.",
+            anvil: "X... ..x. ..X. ..x.",
+            ch:    ".... x... .... x...",
+            oh:    ".... .... .... ...."
+          }),
+          B: makeBank({
+            kick:  "X... ..x. X.x. ....",
+            snare: ".... X... .... X...",
+            tom:   "x.x. ..x. x.x. x.XX",
+            anvil: "X... ..x. X... ..X.",
+            ch:    ".... x... .... ....",
+            oh:    ".... .... .... X..."
+          })
+        },
+        sludge_dirge: {
+          title: "SLUDGE 6/8",
+          bpm: 72, steps: 12, pitch: -7, drive: 85, reverb: 86, grit: 65, swing: 6,
+          A: makeBank({
+            kick:  "X.. ..x X.. ... ....",
+            snare: "... ... X.. ... ....",
+            tom:   "... x.. ... .xx ....",
+            anvil: "X.. ... ... ..x ....",
+            ch:    "x.x x.x x.x x.x ....",
+            oh:    "... ... X.. ... ...."
+          }),
+          B: makeBank({
+            kick:  "X.. ..x X.x ... ....",
+            snare: "... ... X.. .x. ....",
+            tom:   "... x.. ... xXX ....",
+            anvil: "X.. ... X.. ... ....",
+            ch:    "x.x x.x x.. ... ....",
+            oh:    "... ... ... ..X ...."
+          })
+        },
+        post_void: {
+          title: "POST VOID",
+          bpm: 136, steps: 16, pitch: -1, drive: 54, reverb: 66, grit: 48, swing: 0,
+          A: makeBank({
+            kick:  "X... ..x. X.x. ....",
+            snare: ".... X... .... X...",
+            tom:   ".... .... .... ..x.",
+            anvil: "..x. .... ..x. ....",
+            ch:    "x.x. x.x. x.x. x.x.",
+            oh:    ".... .... .... ..x."
+          }),
+          B: makeBank({
+            kick:  "X... ..x. X.x. ..x.",
+            snare: ".... X... .... X..x",
+            tom:   ".... ..x. .... x.x.",
+            anvil: "..x. .... X... ....",
+            ch:    "x.x. x.x. x.x. x...",
+            oh:    ".... .... .... X..."
+          })
+        },
+        self_destruct: {
+          title: "SELF DESTRUCT",
+          bpm: 152, steps: 16, pitch: -3, drive: 78, reverb: 52, grit: 75, swing: 0,
+          A: makeBank({
+            kick:  "X.x. x.x. X.x. x.x.",
+            snare: ".... X... .... X...",
+            tom:   ".... .... ..x. ....",
+            anvil: "X... .... X... ....",
+            ch:    "x.x. x.x. x.x. x.x.",
+            oh:    ".... .... .... ..x."
+          }),
+          B: makeBank({
+            kick:  "X.x. x.x. X.x. x...",
+            snare: ".... X... .... X.X.",
+            tom:   ".... ..x. ..x. x.XX",
+            anvil: "X... ..x. X... ..X.",
+            ch:    "x.x. x.x. x.x. ....",
+            oh:    ".... .... .... X..."
+          })
+        }
+      };
+
+      /* ============================================================
+         APPLICATION STATE
+      ============================================================ */
+      const state = {
+        bpm: 84,
+        steps: 16,
+        bankMode: "chain", // "A", "B", "chain"
+        editBank: "A",     // "A" or "B"
+        playingBank: "A",
+        accentBrush: false,
+        presetName: "STREET GRIND",
+
+        // FX
+        drive: 68,
+        reverb: 62,
+        globalPitch: -4,
+        grit: 55,
+        swing: 8,
+        masterVol: 0.85,
+
+        // Track mixer state
+        tracks: TRACKS.map(t => ({
+          ...t,
+          muted: false,
+          solo: false
+        })),
+
+        // Patterns A & B
+        patterns: {
+          A: makeBank({}),
+          B: makeBank({})
+        },
+
+        // Scheduler
+        isPlaying: false,
+        currentStep: 0,
+        nextStepTime: 0,
+        timerId: null,
+        visualQueue: [],
+        activePlayStep: -1
+      };
+
+      /* ============================================================
+         DOM ELEMENTS
+      ============================================================ */
+      const el = {
+        chassis: document.getElementById("amp-chassis"),
+        powerJewel: document.getElementById("power-jewel"),
+        statusLabel: document.getElementById("status-label"),
+        btnAccentBrush: document.getElementById("btn-accent-brush"),
+        accentDot: document.getElementById("accent-dot"),
+        displayPresetName: document.getElementById("display-preset-name"),
+        displayBankBadge: document.getElementById("display-bank-badge"),
+        displayPitchReadout: document.getElementById("display-pitch-readout"),
+        displayStepCounter: document.getElementById("display-step-counter"),
+        bpmValue: document.getElementById("bpm-value"),
+        fxSummaryLabel: document.getElementById("fx-summary-label"),
+        tempoMarking: document.getElementById("tempo-marking"),
+        scopeCanvas: document.getElementById("scope-canvas"),
+        btnPlayStop: document.getElementById("btn-play-stop"),
+        iconPlay: document.getElementById("icon-play"),
+        iconStop: document.getElementById("icon-stop"),
+        playStopText: document.getElementById("play-stop-text"),
+        btnBankA: document.getElementById("btn-bank-a"),
+        btnBankB: document.getElementById("btn-bank-b"),
+        btnBankChain: document.getElementById("btn-bank-chain"),
+        bpmSlider: document.getElementById("bpm-slider"),
+        editingBankLabel: document.getElementById("editing-bank-label"),
+        selectSteps: document.getElementById("select-steps"),
+        btnMutate: document.getElementById("btn-mutate"),
+        btnClearPat: document.getElementById("btn-clear-pat"),
+        stepLedsContainer: document.getElementById("step-leds-container"),
+        tracksRowsContainer: document.getElementById("tracks-rows-container"),
+        btnCopyAB: document.getElementById("btn-copy-ab"),
+        btnCopyBA: document.getElementById("btn-copy-ba"),
+        btnSwapAB: document.getElementById("btn-swap-ab"),
+        fxDrive: document.getElementById("fx-drive"),
+        valFxDrive: document.getElementById("val-fx-drive"),
+        fxReverb: document.getElementById("fx-reverb"),
+        valFxReverb: document.getElementById("val-fx-reverb"),
+        fxPitch: document.getElementById("fx-pitch"),
+        valFxPitch: document.getElementById("val-fx-pitch"),
+        fxGrit: document.getElementById("fx-grit"),
+        valFxGrit: document.getElementById("val-fx-grit"),
+        fxSwing: document.getElementById("fx-swing"),
+        valFxSwing: document.getElementById("val-fx-swing"),
+        fxMaster: document.getElementById("fx-master"),
+        valFxMaster: document.getElementById("val-fx-master"),
+        mixerChannelsGrid: document.getElementById("mixer-channels-grid"),
+        livePadsGrid: document.getElementById("live-pads-grid")
+      };
+
+      /* ============================================================
+         WEB AUDIO INDUSTRIAL SYNTH & FX ENGINE
+      ============================================================ */
+      let audioCtx = null;
+      let drySumBus = null;
+      let reverbSendBus = null;
+      let reverbConvolver = null;
+      let reverbWetGain = null;
+      let gritFilter = null;
+      let gritPeakFilter = null;
+      let driveShaper = null;
+      let drivePostGain = null;
+      let masterGain = null;
+      let busLimiter = null;
+      let analyser = null;
+      let noiseBuffer = null;
+
+      function makeDistortionCurve(amountPct) {
+        const samples = 2048;
+        const curve = new Float32Array(samples);
+        const k = (amountPct / 100) * 65;
+        if (k < 0.5) {
+          for (let i = 0; i < samples; i++) {
+            curve[i] = (i * 2) / samples - 1;
+          }
+          return curve;
+        }
+        // Asymmetric industrial fuzz/overdrive curve
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          const asym = x >= 0 ? x * 1.08 : x * 0.94;
+          curve[i] = Math.tanh(asym * (1 + k * 0.22)) / Math.tanh(1 + k * 0.22);
+        }
+        return curve;
+      }
+
+      function createWarehouseIR(ctx) {
+        // 1.35s stereo dark concrete warehouse / gated reverb impulse
+        const dur = 1.35;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        const gateTime = Math.floor(ctx.sampleRate * 0.19);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const raw = (Math.random() * 2 - 1);
+            // Darken impulse gradually over time
+            const cutoff = i < gateTime ? 0.42 : 0.22;
+            lp = lp + cutoff * (raw - lp);
+
+            let env;
+            if (i < gateTime) {
+              // Dense metallic early reflections plateau (gated industrial punch)
+              env = 0.85 - (i / gateTime) * 0.22;
+            } else {
+              const t = (i - gateTime) / (len - gateTime);
+              env = 0.58 * Math.pow(1 - t, 3.2);
+            }
+            data[i] = lp * env;
+          }
+        }
+        return buf;
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          drySumBus = audioCtx.createGain();
+          drySumBus.gain.value = 0.92;
+
+          reverbSendBus = audioCtx.createGain();
+          reverbSendBus.gain.value = 1.0;
+
+          reverbConvolver = audioCtx.createConvolver();
+          reverbConvolver.buffer = createWarehouseIR(audioCtx);
+
+          const reverbHP = audioCtx.createBiquadFilter();
+          reverbHP.type = "highpass";
+          reverbHP.frequency.value = 135;
+
+          reverbWetGain = audioCtx.createGain();
+
+          // 12-bit grit tone shaping (resonant upper-mid bite + low-pass rolloff)
+          gritPeakFilter = audioCtx.createBiquadFilter();
+          gritPeakFilter.type = "peaking";
+          gritPeakFilter.frequency.value = 2600;
+          gritPeakFilter.Q.value = 1.4;
+
+          gritFilter = audioCtx.createBiquadFilter();
+          gritFilter.type = "lowpass";
+          gritFilter.Q.value = 1.1;
+
+          // Master Industrial Overdrive (sits AFTER reverb so reverb tails saturate!)
+          driveShaper = audioCtx.createWaveShaper();
+          driveShaper.oversample = "2x";
+
+          drivePostGain = audioCtx.createGain();
+
+          masterGain = audioCtx.createGain();
+
+          busLimiter = audioCtx.createDynamicsCompressor();
+          busLimiter.threshold.value = -5;
+          busLimiter.knee.value = 8;
+          busLimiter.ratio.value = 10;
+          busLimiter.attack.value = 0.002;
+          busLimiter.release.value = 0.09;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          analyser.smoothingTimeConstant = 0.72;
+
+          // Wire chain
+          reverbSendBus.connect(reverbConvolver);
+          reverbConvolver.connect(reverbHP);
+          reverbHP.connect(reverbWetGain);
+
+          drySumBus.connect(gritPeakFilter);
+          reverbWetGain.connect(gritPeakFilter);
+
+          gritPeakFilter.connect(gritFilter);
+          gritFilter.connect(driveShaper);
+          driveShaper.connect(drivePostGain);
+          drivePostGain.connect(masterGain);
+          masterGain.connect(busLimiter);
+          busLimiter.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          // Shared noise buffer (1.0s)
+          const bufLen = Math.floor(audioCtx.sampleRate * 1.0);
+          noiseBuffer = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const nd = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            nd[i] = Math.random() * 2 - 1;
+          }
+
+          applyFxParams();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function applyFxParams() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        // Reverb wet mix
+        reverbWetGain.gain.setTargetAtTime((state.reverb / 100) * 1.05, now, 0.02);
+
+        // 12-bit grit filter (higher grit = lower bandwidth + crunchier 2.6kHz mid bite)
+        const cutoff = 16500 - (state.grit / 100) * 11200; // 16.5kHz down to 5.3kHz
+        gritFilter.frequency.setTargetAtTime(cutoff, now, 0.02);
+        gritPeakFilter.gain.setTargetAtTime((state.grit / 100) * 6.5, now, 0.02);
+
+        // Overdrive curve + level compensation
+        driveShaper.curve = makeDistortionCurve(state.drive);
+        const compGain = 1.0 - (state.drive / 100) * 0.28;
+        drivePostGain.gain.setTargetAtTime(compGain, now, 0.02);
+
+        // Master vol
+        masterGain.gain.setTargetAtTime(state.masterVol, now, 0.015);
+      }
+
+      function isTrackAudible(trackObj) {
+        const anySolo = state.tracks.some(t => t.solo);
+        if (anySolo) return trackObj.solo;
+        return !trackObj.muted;
+      }
+
+      function triggerDrumVoice(trackId, time, velLevel = 1, ignoreMute = false) {
+        if (!audioCtx) return;
+        const tr = state.tracks.find(t => t.id === trackId);
+        if (!tr) return;
+        if (!ignoreMute && !isTrackAudible(tr)) return;
+
+        const velMult = velLevel === 2 ? 1.32 : 0.88;
+        const level = tr.vol * velMult;
+        if (level <= 0.005) return;
+
+        const totalSemi = state.globalPitch + tr.pitch;
+        const pitchMult = Math.pow(2, totalSemi / 12);
+
+        // Per-hit voice output node splitting to Dry & Reverb Send
+        const voiceOut = audioCtx.createGain();
+        voiceOut.gain.value = level;
+        voiceOut.connect(drySumBus);
+
+        if (tr.reverb > 0.01) {
+          const sendG = audioCtx.createGain();
+          sendG.gain.value = tr.reverb * (velLevel === 2 ? 1.15 : 0.9);
+          voiceOut.connect(sendG);
+          sendG.connect(reverbSendBus);
+        }
+
+        if (trackId === "kick") {
+          // Massive industrial sub kick
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(165 * pitchMult, time);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(24, 42 * pitchMult), time + 0.068);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, 32 * pitchMult), time + 0.28);
+
+          g.gain.setValueAtTime(1.05, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.32);
+
+          osc.connect(g);
+          g.connect(voiceOut);
+          osc.start(time);
+          osc.stop(time + 0.34);
+
+          // Distorted square mid-chest thump
+          const punch = audioCtx.createOscillator();
+          const pg = audioCtx.createGain();
+          punch.type = "triangle";
+          punch.frequency.setValueAtTime(110 * pitchMult, time);
+          punch.frequency.exponentialRampToValueAtTime(Math.max(28, 48 * pitchMult), time + 0.045);
+          pg.gain.setValueAtTime(0.55, time);
+          pg.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+          punch.connect(pg);
+          pg.connect(voiceOut);
+          punch.start(time);
+          punch.stop(time + 0.09);
+
+          // Gritty beater slap
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(2400 * Math.sqrt(pitchMult), time);
+          bp.Q.value = 1.6;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.42, time);
+          ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.025);
+          ns.connect(bp);
+          bp.connect(ng);
+          ng.connect(voiceOut);
+          ns.start(time);
+          ns.stop(time + 0.03);
+
+        } else if (trackId === "snare") {
+          // Cavernous HR-16 / Godflesh metallic gated snare
+          const body = audioCtx.createOscillator();
+          const bg = audioCtx.createGain();
+          body.type = "triangle";
+          body.frequency.setValueAtTime(215 * pitchMult, time);
+          body.frequency.exponentialRampToValueAtTime(Math.max(55, 118 * pitchMult), time + 0.08);
+          bg.gain.setValueAtTime(0.75, time);
+          bg.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+          body.connect(bg);
+          bg.connect(voiceOut);
+          body.start(time);
+          body.stop(time + 0.19);
+
+          // Metallic shell overtone
+          const ring = audioCtx.createOscillator();
+          const rg = audioCtx.createGain();
+          ring.type = "square";
+          ring.frequency.setValueAtTime(342 * pitchMult, time);
+          rg.gain.setValueAtTime(0.22, time);
+          rg.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+          ring.connect(rg);
+          rg.connect(voiceOut);
+          ring.start(time);
+          ring.stop(time + 0.12);
+
+          // Heavy snare wires noise blast
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1750 * Math.pow(pitchMult, 0.45), time);
+          bp.Q.value = 0.85;
+
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(650 * Math.pow(pitchMult, 0.4), time);
+
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.95, time);
+          ng.gain.setValueAtTime(0.78, time + 0.05);
+          ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.25);
+
+          ns.connect(bp);
+          bp.connect(hp);
+          hp.connect(ng);
+          ng.connect(voiceOut);
+          ns.start(time);
+          ns.stop(time + 0.27);
+
+        } else if (trackId === "tom") {
+          // Deep tribal floor tom (Streetcleaner signature)
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(142 * pitchMult, time);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(32, 62 * pitchMult), time + 0.18);
+          g.gain.setValueAtTime(0.95, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.36);
+
+          osc.connect(g);
+          g.connect(voiceOut);
+          osc.start(time);
+          osc.stop(time + 0.38);
+
+          // Overtone skin slap
+          const ov = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          ov.type = "triangle";
+          ov.frequency.setValueAtTime(220 * pitchMult, time);
+          ov.frequency.exponentialRampToValueAtTime(Math.max(48, 95 * pitchMult), time + 0.09);
+          og.gain.setValueAtTime(0.32, time);
+          og.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+          ov.connect(og);
+          og.connect(voiceOut);
+          ov.start(time);
+          ov.stop(time + 0.13);
+
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(1100, time);
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.35, time);
+          ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+          ns.connect(lp);
+          lp.connect(ng);
+          ng.connect(voiceOut);
+          ns.start(time);
+          ns.stop(time + 0.05);
+
+        } else if (trackId === "anvil") {
+          // Birmingham Factory Metallic Scrap / Pipe Clank
+          const partials = [418, 637, 962, 1528, 2190];
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(1650 * Math.pow(pitchMult, 0.6), time);
+          bp.Q.value = 1.9;
+
+          const ag = audioCtx.createGain();
+          ag.gain.setValueAtTime(0.62, time);
+          ag.gain.exponentialRampToValueAtTime(0.0001, time + 0.32);
+
+          bp.connect(ag);
+          ag.connect(voiceOut);
+
+          partials.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = idx % 2 === 0 ? "square" : "sawtooth";
+            osc.frequency.setValueAtTime(f * pitchMult, time);
+            const pg = audioCtx.createGain();
+            pg.gain.value = 0.28 / (idx * 0.45 + 1);
+            osc.connect(pg);
+            pg.connect(bp);
+            osc.start(time);
+            osc.stop(time + 0.34);
+          });
+
+          // Hard steel impact transient
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "bandpass";
+          hp.frequency.setValueAtTime(3800 * Math.sqrt(pitchMult), time);
+          hp.Q.value = 2.0;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.55, time);
+          ng.gain.exponentialRampToValueAtTime(0.0001, time + 0.03);
+          ns.connect(hp);
+          hp.connect(ng);
+          ng.connect(voiceOut);
+          ns.start(time);
+          ns.stop(time + 0.035);
+
+        } else if (trackId === "ch" || trackId === "oh") {
+          // Cold 12-bit metallic hi-hat / industrial crash
+          const isOpen = trackId === "oh";
+          const decay = isOpen ? 0.38 : 0.055;
+          const ratios = [310, 468, 594, 748, 922, 1185];
+
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime((isOpen ? 4800 : 6400) * Math.pow(pitchMult, 0.35), time);
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime((isOpen ? 7600 : 9200) * Math.pow(pitchMult, 0.3), time);
+          bp.Q.value = isOpen ? 0.9 : 1.3;
+
+          const hg = audioCtx.createGain();
+          hg.gain.setValueAtTime(isOpen ? 0.58 : 0.48, time);
+          hg.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+          hp.connect(bp);
+          bp.connect(hg);
+          hg.connect(voiceOut);
+
+          ratios.forEach(r => {
+            const osc = audioCtx.createOscillator();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(r * 3.6 * Math.pow(pitchMult, 0.5), time);
+            const og = audioCtx.createGain();
+            og.gain.value = 0.16;
+            osc.connect(og);
+            og.connect(hp);
+            osc.start(time);
+            osc.stop(time + decay + 0.02);
+          });
+
+          // Gritty noise layer
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(isOpen ? 0.55 : 0.42, time);
+          ng.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+          ns.connect(ng);
+          ng.connect(hp);
+          ns.start(time);
+          ns.stop(time + decay + 0.02);
+        }
+      }
+
+      /* ============================================================
+         PRECISION LOOKAHEAD SEQUENCER SCHEDULER
+      ============================================================ */
+      const LOOKAHEAD_MS = 24;
+      const SCHEDULE_AHEAD_SEC = 0.11;
+
+      function scheduleStep(stepIdx, bankKey, time) {
+        const bank = state.patterns[bankKey];
+        let heavyHit = false;
+
+        state.tracks.forEach(tr => {
+          const val = bank[tr.id][stepIdx] || 0;
+          if (val > 0) {
+            triggerDrumVoice(tr.id, time, val, false);
+            if ((tr.id === "kick" || tr.id === "snare") && val === 2 && isTrackAudible(tr)) {
+              heavyHit = true;
+            }
+          }
+        });
+
+        state.visualQueue.push({
+          time: time,
+          step: stepIdx,
+          bank: bankKey,
+          heavyHit: heavyHit
+        });
+      }
+
+      function advanceStep() {
+        const sixteenth = (60.0 / state.bpm) / 4.0;
+        // Apply mechanical swing/drag to odd 16th steps
+        const swingAmt = (state.swing / 100) * sixteenth * 0.7;
+        const isEven = (state.currentStep % 2 === 0);
+        const stepDur = isEven ? (sixteenth + swingAmt) : (sixteenth - swingAmt);
+
+        state.nextStepTime += Math.max(0.02, stepDur);
+        state.currentStep++;
+
+        if (state.currentStep >= state.steps) {
+          state.currentStep = 0;
+          if (state.bankMode === "chain") {
+            state.playingBank = state.playingBank === "A" ? "B" : "A";
+          } else {
+            state.playingBank = state.bankMode;
+          }
+        }
+      }
+
+      function schedulerTick() {
+        if (!state.isPlaying || !audioCtx) return;
+        while (state.nextStepTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
+          scheduleStep(state.currentStep, state.playingBank, state.nextStepTime);
+          advanceStep();
+        }
+      }
+
+      function startMachine() {
+        ensureAudio();
+        state.isPlaying = true;
+        state.currentStep = 0;
+        state.playingBank = state.bankMode === "B" ? "B" : "A";
+        state.visualQueue = [];
+        state.nextStepTime = audioCtx.currentTime + 0.04;
+        state.timerId = window.setInterval(schedulerTick, LOOKAHEAD_MS);
+        updateTransportUI();
+      }
+
+      function stopMachine() {
+        state.isPlaying = false;
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        state.visualQueue = [];
+        state.activePlayStep = -1;
+        clearStepPlayhead();
+        updateTransportUI();
+        el.displayStepCounter.textContent = `BAR ${state.editBank} · 01/${String(state.steps).padStart(2, "0")}`;
+      }
+
+      function togglePlay() {
+        if (state.isPlaying) stopMachine();
+        else startMachine();
+      }
+
+      /* ============================================================
+         UI RENDERING
+      ============================================================ */
+      function getTempoMarking(bpm) {
+        if (bpm < 78) return "GLACIAL INDUSTRIAL DIRGE";
+        if (bpm < 94) return "STREETCLEANER SLUDGE";
+        if (bpm < 116) return "MECHANICAL FACTORY GRIND";
+        if (bpm < 138) return "PURE MOTORIK DRIVE";
+        return "HYPER INDUSTRIAL POUND";
+      }
+
+      function setBpm(val) {
+        const clamped = Math.max(55, Math.min(180, Math.round(val)));
+        state.bpm = clamped;
+        el.bpmValue.textContent = String(clamped);
+        el.bpmSlider.value = String(clamped);
+        el.tempoMarking.textContent = getTempoMarking(clamped);
+      }
+
+      function updateTransportUI() {
+        if (state.isPlaying) {
+          el.btnPlayStop.classList.add("is-playing");
+          el.iconPlay.classList.add("hidden");
+          el.iconStop.classList.remove("hidden");
+          el.playStopText.textContent = "HALT MACHINE";
+          el.powerJewel.classList.add("active");
+          el.statusLabel.textContent = "LIVE";
+          el.statusLabel.classList.remove("text-zinc-400");
+          el.statusLabel.classList.add("text-red-400");
+        } else {
+          el.btnPlayStop.classList.remove("is-playing");
+          el.iconPlay.classList.remove("hidden");
+          el.iconStop.classList.add("hidden");
+          el.playStopText.textContent = "RUN MACHINE";
+          el.powerJewel.classList.remove("active");
+          el.statusLabel.textContent = "STBY";
+          el.statusLabel.classList.add("text-zinc-400");
+          el.statusLabel.classList.remove("text-red-400");
+        }
+      }
+
+      function updateBankButtons() {
+        el.btnBankA.classList.toggle("metal-btn-active", state.bankMode === "A");
+        el.btnBankB.classList.toggle("metal-btn-active", state.bankMode === "B");
+        el.btnBankChain.classList.toggle("metal-btn-active", state.bankMode === "chain");
+
+        // Highlight which bank is currently shown in editor when in chain mode
+        el.btnBankA.classList.toggle("metal-btn-amber", state.bankMode === "chain" && state.editBank === "A");
+        el.btnBankB.classList.toggle("metal-btn-amber", state.bankMode === "chain" && state.editBank === "B");
+
+        el.displayBankBadge.textContent = state.bankMode === "chain" ? "A→B" : `PAT ${state.bankMode}`;
+        el.editingBankLabel.textContent = `[EDIT: ${state.editBank}]`;
+      }
+
+      function updateFxReadouts() {
+        const sign = state.globalPitch > 0 ? "+" : "";
+        el.displayPitchReadout.innerHTML = `PITCH <strong class="text-red-400">${sign}${state.globalPitch}st</strong>`;
+        el.fxSummaryLabel.textContent = `DRV ${state.drive} · VRB ${state.reverb}`;
+
+        el.valFxDrive.textContent = `${state.drive}%`;
+        el.valFxReverb.textContent = `${state.reverb}%`;
+        el.valFxPitch.textContent = `${sign}${state.globalPitch} st`;
+        el.valFxGrit.textContent = `${state.grit}%`;
+        el.valFxSwing.textContent = `${state.swing}%`;
+        el.valFxMaster.textContent = `${Math.round(state.masterVol * 100)}%`;
+
+        el.fxDrive.value = String(state.drive);
+        el.fxReverb.value = String(state.reverb);
+        el.fxPitch.value = String(state.globalPitch);
+        el.fxGrit.value = String(state.grit);
+        el.fxSwing.value = String(state.swing);
+        el.fxMaster.value = String(Math.round(state.masterVol * 100));
+      }
+
+      function buildSequencerDOM() {
+        // Build 16 top playhead LEDs
+        el.stepLedsContainer.innerHTML = "";
+        for (let s = 0; s < 16; s++) {
+          const led = document.createElement("div");
+          led.id = `step-led-${s}`;
+          led.className = `step-led-dot ${s % 4 === 0 ? "beat-mark" : ""}`;
+          if (s >= state.steps) led.style.opacity = "0.2";
+          el.stepLedsContainer.appendChild(led);
+        }
+
+        // Build 6 voice rows
+        el.tracksRowsContainer.innerHTML = "";
+        const bank = state.patterns[state.editBank];
+
+        state.tracks.forEach(tr => {
+          const row = document.createElement("div");
+          row.className = "grid items-center gap-1";
+          row.style.gridTemplateColumns = "96px repeat(16, minmax(0, 1fr))";
+
+          // Left control cell: Trigger Name + Mute + Solo
+          const ctrl = document.createElement("div");
+          ctrl.className = "flex items-center gap-1 pr-1";
+
+          const trigBtn = document.createElement("button");
+          trigBtn.type = "button";
+          trigBtn.className = "metal-btn flex-1 py-1 px-1.5 rounded text-xs font-mono font-bold text-left truncate";
+          trigBtn.textContent = tr.name;
+          trigBtn.title = `Audition ${tr.full} (Key ${tr.key})`;
+          trigBtn.addEventListener("click", () => {
+            ensureAudio();
+            triggerDrumVoice(tr.id, audioCtx.currentTime, 2, true);
+            flashPadVisual(tr.id);
+          });
+
+          const muteBtn = document.createElement("button");
+          muteBtn.type = "button";
+          muteBtn.className = `w-5 h-6 rounded text-xs font-mono font-bold border ${tr.muted ? "bg-red-900 border-red-500 text-red-100" : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"}`;
+          muteBtn.textContent = "M";
+          muteBtn.title = `Mute ${tr.name}`;
+          muteBtn.addEventListener("click", () => {
+            tr.muted = !tr.muted;
+            buildSequencerDOM();
+          });
+
+          const soloBtn = document.createElement("button");
+          soloBtn.type = "button";
+          soloBtn.className = `w-5 h-6 rounded text-xs font-mono font-bold border ${tr.solo ? "bg-amber-700 border-amber-400 text-amber-50" : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-zinc-200"}`;
+          soloBtn.textContent = "S";
+          soloBtn.title = `Solo ${tr.name}`;
+          soloBtn.addEventListener("click", () => {
+            tr.solo = !tr.solo;
+            buildSequencerDOM();
+          });
+
+          ctrl.appendChild(trigBtn);
+          ctrl.appendChild(muteBtn);
+          ctrl.appendChild(soloBtn);
+          row.appendChild(ctrl);
+
+          // 16 step buttons
+          for (let s = 0; s < 16; s++) {
+            const val = bank[tr.id][s] || 0;
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "step-cell";
+            if (Math.floor(s / 4) % 2 === 1) cell.classList.add("beat-alt");
+            if (s >= state.steps) cell.classList.add("step-disabled");
+            cell.dataset.track = tr.id;
+            cell.dataset.step = String(s);
+            cell.dataset.val = String(val);
+            cell.setAttribute("aria-label", `${tr.name} step ${s + 1}`);
+
+            cell.addEventListener("click", (ev) => {
+              ensureAudio();
+              const cur = state.patterns[state.editBank][tr.id][s];
+              let next;
+              if (state.accentBrush || ev.shiftKey) {
+                next = cur === 2 ? 0 : 2;
+              } else {
+                next = cur === 0 ? 1 : 0;
+              }
+              state.patterns[state.editBank][tr.id][s] = next;
+              cell.dataset.val = String(next);
+              if (next > 0 && !state.isPlaying) {
+                triggerDrumVoice(tr.id, audioCtx.currentTime, next, true);
+              }
+            });
+
+            row.appendChild(cell);
+          }
+
+          el.tracksRowsContainer.appendChild(row);
+        });
+      }
+
+      function clearStepPlayhead() {
+        document.querySelectorAll(".step-led-dot.lit").forEach(d => d.classList.remove("lit"));
+        document.querySelectorAll(".step-cell.step-now").forEach(c => c.classList.remove("step-now"));
+      }
+
+      function highlightPlayhead(stepIdx, playingBank) {
+        clearStepPlayhead();
+        const led = document.getElementById(`step-led-${stepIdx}`);
+        if (led) led.classList.add("lit");
+
+        // Highlight cells if the currently playing bank is the one shown in the editor
+        if (playingBank === state.editBank) {
+          document.querySelectorAll(`.step-cell[data-step="${stepIdx}"]`).forEach(c => {
+            c.classList.add("step-now");
+          });
+        }
+      }
+
+      function buildMixerDOM() {
+        el.mixerChannelsGrid.innerHTML = "";
+        state.tracks.forEach(tr => {
+          const card = document.createElement("div");
+          card.className = "bg-zinc-950/75 border border-zinc-800 rounded p-2.5 space-y-2";
+
+          const sign = tr.pitch > 0 ? "+" : "";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-black text-zinc-100 uppercase tracking-wider">${tr.name}</span>
+              <span class="text-xs text-zinc-400 truncate">${tr.full}</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-zinc-400">LEVEL</span>
+                <span id="mix-vol-val-${tr.id}" class="text-zinc-200">${Math.round(tr.vol * 100)}%</span>
+              </div>
+              <input id="mix-vol-${tr.id}" type="range" min="0" max="100" value="${Math.round(tr.vol * 100)}" class="amp-slider" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-mono">
+                  <span class="text-zinc-400">TUNE</span>
+                  <span id="mix-pitch-val-${tr.id}" class="text-red-400">${sign}${tr.pitch}st</span>
+                </div>
+                <input id="mix-pitch-${tr.id}" type="range" min="-12" max="12" value="${tr.pitch}" class="amp-slider" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-mono">
+                  <span class="text-zinc-400">VERB</span>
+                  <span id="mix-vrb-val-${tr.id}" class="text-amber-400">${Math.round(tr.reverb * 100)}%</span>
+                </div>
+                <input id="mix-vrb-${tr.id}" type="range" min="0" max="100" value="${Math.round(tr.reverb * 100)}" class="amp-slider" />
+              </div>
+            </div>
+          `;
+          el.mixerChannelsGrid.appendChild(card);
+
+          card.querySelector(`#mix-vol-${tr.id}`).addEventListener("input", (e) => {
+            tr.vol = Number(e.target.value) / 100;
+            card.querySelector(`#mix-vol-val-${tr.id}`).textContent = `${e.target.value}%`;
+          });
+          card.querySelector(`#mix-pitch-${tr.id}`).addEventListener("input", (e) => {
+            tr.pitch = Number(e.target.value);
+            const s = tr.pitch > 0 ? "+" : "";
+            card.querySelector(`#mix-pitch-val-${tr.id}`).textContent = `${s}${tr.pitch}st`;
+          });
+          card.querySelector(`#mix-vrb-${tr.id}`).addEventListener("input", (e) => {
+            tr.reverb = Number(e.target.value) / 100;
+            card.querySelector(`#mix-vrb-val-${tr.id}`).textContent = `${e.target.value}%`;
+          });
+        });
+      }
+
+      function buildLivePadsDOM() {
+        el.livePadsGrid.innerHTML = "";
+        state.tracks.forEach(tr => {
+          const pad = document.createElement("button");
+          pad.type = "button";
+          pad.id = `live-pad-${tr.id}`;
+          pad.className = "trigger-pad rounded-md p-3 text-left flex flex-col justify-between h-20";
+          pad.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-black text-red-400 uppercase tracking-wider">${tr.name}</span>
+              <span class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-700 text-xs font-mono text-zinc-400">KEY ${tr.key}</span>
+            </div>
+            <span class="text-xs text-zinc-300 truncate">${tr.full}</span>
+          `;
+          pad.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            ensureAudio();
+            triggerDrumVoice(tr.id, audioCtx.currentTime, 2, true);
+            flashPadVisual(tr.id);
+          });
+          el.livePadsGrid.appendChild(pad);
+        });
+      }
+
+      function flashPadVisual(trackId) {
+        const pad = document.getElementById(`live-pad-${trackId}`);
+        if (!pad) return;
+        pad.classList.add("pad-hit");
+        setTimeout(() => pad.classList.remove("pad-hit"), 110);
+      }
+
+      /* ============================================================
+         PRESET LOADING & PATTERN UTILITIES
+      ============================================================ */
+      function cloneBank(bank) {
+        const copy = {};
+        TRACKS.forEach(t => {
+          copy[t.id] = [...bank[t.id]];
+        });
+        return copy;
+      }
+
+      function loadPreset(presetKey) {
+        const p = PRESETS[presetKey];
+        if (!p) return;
+
+        state.presetName = p.title;
+        state.steps = p.steps;
+        state.globalPitch = p.pitch;
+        state.drive = p.drive;
+        state.reverb = p.reverb;
+        state.grit = p.grit;
+        state.swing = p.swing;
+
+        state.patterns.A = cloneBank(p.A);
+        state.patterns.B = cloneBank(p.B);
+
+        setBpm(p.bpm);
+        el.displayPresetName.textContent = p.title;
+        el.selectSteps.value = String(p.steps);
+
+        updateFxReadouts();
+        applyFxParams();
+        buildSequencerDOM();
+
+        document.querySelectorAll("button[data-preset]").forEach(btn => {
+          btn.classList.toggle("metal-btn-active", btn.dataset.preset === presetKey);
+        });
+      }
+
+      function mutateCurrentPattern() {
+        const bank = state.patterns[state.editBank];
+        // Subtle industrial mutation: keep snare backbeat mostly intact, vary kicks, toms, anvil
+        for (let s = 0; s < state.steps; s++) {
+          if (Math.random() < 0.22) {
+            bank.tom[s] = Math.random() < 0.45 ? (Math.random() < 0.3 ? 2 : 1) : 0;
+          }
+          if (Math.random() < 0.18) {
+            bank.anvil[s] = Math.random() < 0.35 ? (Math.random() < 0.4 ? 2 : 1) : 0;
+          }
+          if (s % 4 !== 0 && Math.random() < 0.16) {
+            bank.kick[s] = Math.random() < 0.5 ? 1 : 0;
+          }
+        }
+        buildSequencerDOM();
+      }
+
+      /* ============================================================
+         REAL-TIME OSCILLOSCOPE CANVAS
+      ============================================================ */
+      const scopeCtx = el.scopeCanvas.getContext("2d");
+      let timeData = new Uint8Array(256);
+      let flashTimer = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.scopeCanvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        el.scopeCanvas.width = Math.floor(rect.width * dpr);
+        el.scopeCanvas.height = Math.floor(rect.height * dpr);
+        scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function triggerHeavyFlash() {
+        el.chassis.classList.add("hit-heavy");
+        if (flashTimer) clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => el.chassis.classList.remove("hit-heavy"), 105);
+      }
+
+      function drawScope() {
+        // Drain audio-synced step visuals
+        if (state.isPlaying && audioCtx) {
+          const now = audioCtx.currentTime;
+          while (state.visualQueue.length > 0 && state.visualQueue[0].time <= now + 0.018) {
+            const ev = state.visualQueue.shift();
+            state.activePlayStep = ev.step;
+            el.displayStepCounter.textContent = `BAR ${ev.bank} · ${String(ev.step + 1).padStart(2, "0")}/${String(state.steps).padStart(2, "0")}`;
+            highlightPlayhead(ev.step, ev.bank);
+            if (ev.heavyHit) triggerHeavyFlash();
+          }
+        }
+
+        const rect = el.scopeCanvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w <= 0 || h <= 0) {
+          requestAnimationFrame(drawScope);
+          return;
+        }
+
+        scopeCtx.fillStyle = "#07080a";
+        scopeCtx.fillRect(0, 0, w, h);
+
+        // Center zero-axis line
+        scopeCtx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        scopeCtx.lineWidth = 1;
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, h / 2);
+        scopeCtx.lineTo(w, h / 2);
+        scopeCtx.stroke();
+
+        // Step division vertical ticks
+        for (let i = 1; i < 4; i++) {
+          const gx = (w / 4) * i;
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(gx, 0);
+          scopeCtx.lineTo(gx, h);
+          scopeCtx.stroke();
+        }
+
+        // Draw live AnalyserNode waveform
+        if (analyser) {
+          if (timeData.length !== analyser.fftSize) {
+            timeData = new Uint8Array(analyser.fftSize);
+          }
+          analyser.getByteTimeDomainData(timeData);
+
+          // Glow pass
+          scopeCtx.strokeStyle = "rgba(239, 68, 68, 0.35)";
+          scopeCtx.lineWidth = 4.5;
+          scopeCtx.beginPath();
+          const sliceW = w / timeData.length;
+          for (let i = 0; i < timeData.length; i++) {
+            const v = (timeData[i] - 128) / 128.0;
+            const y = h / 2 + v * (h * 0.44);
+            const x = i * sliceW;
+            if (i === 0) scopeCtx.moveTo(x, y);
+            else scopeCtx.lineTo(x, y);
+          }
+          scopeCtx.stroke();
+
+          // Crisp core trace
+          scopeCtx.strokeStyle = "#f87171";
+          scopeCtx.lineWidth = 1.8;
+          scopeCtx.stroke();
+        } else {
+          // Flat standby trace
+          scopeCtx.strokeStyle = "rgba(239, 68, 68, 0.45)";
+          scopeCtx.lineWidth = 1.5;
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(0, h / 2);
+          scopeCtx.lineTo(w, h / 2);
+          scopeCtx.stroke();
+        }
+
+        // Step progress bar at bottom edge
+        if (state.isPlaying && state.activePlayStep >= 0) {
+          const segW = w / state.steps;
+          scopeCtx.fillStyle = "#f59e0b";
+          scopeCtx.fillRect(state.activePlayStep * segW, h - 4, Math.max(4, segW - 2), 4);
+        }
+
+        requestAnimationFrame(drawScope);
+      }
+
+      /* ============================================================
+         EVENT WIRING
+      ============================================================ */
+      el.btnPlayStop.addEventListener("click", togglePlay);
+
+      el.bpmSlider.addEventListener("input", (e) => setBpm(Number(e.target.value)));
+      document.querySelectorAll("button[data-bpm-delta]").forEach(btn => {
+        btn.addEventListener("click", () => setBpm(state.bpm + Number(btn.dataset.bpmDelta)));
+      });
+
+      el.btnAccentBrush.addEventListener("click", () => {
+        state.accentBrush = !state.accentBrush;
+        el.btnAccentBrush.classList.toggle("metal-btn-active", state.accentBrush);
+        el.accentDot.classList.toggle("bg-red-500", state.accentBrush);
+        el.accentDot.classList.toggle("bg-zinc-500", !state.accentBrush);
+      });
+
+      el.btnBankA.addEventListener("click", () => {
+        if (state.bankMode === "chain") {
+          state.editBank = "A";
+        } else {
+          state.bankMode = "A";
+          state.editBank = "A";
+          state.playingBank = "A";
+        }
+        updateBankButtons();
+        buildSequencerDOM();
+      });
+
+      el.btnBankB.addEventListener("click", () => {
+        if (state.bankMode === "chain") {
+          state.editBank = "B";
+        } else {
+          state.bankMode = "B";
+          state.editBank = "B";
+          state.playingBank = "B";
+        }
+        updateBankButtons();
+        buildSequencerDOM();
+      });
+
+      el.btnBankChain.addEventListener("click", () => {
+        state.bankMode = state.bankMode === "chain" ? state.editBank : "chain";
+        updateBankButtons();
+      });
+
+      el.selectSteps.addEventListener("change", (e) => {
+        state.steps = Number(e.target.value);
+        if (state.currentStep >= state.steps) state.currentStep = 0;
+        buildSequencerDOM();
+      });
+
+      el.btnMutate.addEventListener("click", mutateCurrentPattern);
+      el.btnClearPat.addEventListener("click", () => {
+        state.patterns[state.editBank] = makeBank({});
+        buildSequencerDOM();
+      });
+
+      el.btnCopyAB.addEventListener("click", () => {
+        state.patterns.B = cloneBank(state.patterns.A);
+        if (state.editBank === "B") buildSequencerDOM();
+      });
+      el.btnCopyBA.addEventListener("click", () => {
+        state.patterns.A = cloneBank(state.patterns.B);
+        if (state.editBank === "A") buildSequencerDOM();
+      });
+      el.btnSwapAB.addEventListener("click", () => {
+        const tmp = state.patterns.A;
+        state.patterns.A = state.patterns.B;
+        state.patterns.B = tmp;
+        buildSequencerDOM();
+      });
+
+      // Presets
+      document.querySelectorAll("button[data-preset]").forEach(btn => {
+        btn.addEventListener("click", () => loadPreset(btn.dataset.preset));
+      });
+
+      // FX Sliders
+      el.fxDrive.addEventListener("input", (e) => {
+        state.drive = Number(e.target.value);
+        updateFxReadouts();
+        applyFxParams();
+      });
+      el.fxReverb.addEventListener("input", (e) => {
+        state.reverb = Number(e.target.value);
+        updateFxReadouts();
+        applyFxParams();
+      });
+      el.fxPitch.addEventListener("input", (e) => {
+        state.globalPitch = Number(e.target.value);
+        updateFxReadouts();
+      });
+      el.fxGrit.addEventListener("input", (e) => {
+        state.grit = Number(e.target.value);
+        updateFxReadouts();
+        applyFxParams();
+      });
+      el.fxSwing.addEventListener("input", (e) => {
+        state.swing = Number(e.target.value);
+        updateFxReadouts();
+      });
+      el.fxMaster.addEventListener("input", (e) => {
+        state.masterVol = Number(e.target.value) / 100;
+        updateFxReadouts();
+        applyFxParams();
+      });
+
+      // Tabs
+      document.querySelectorAll("button[data-tab]").forEach(tabBtn => {
+        tabBtn.addEventListener("click", () => {
+          const target = tabBtn.dataset.tab;
+          document.querySelectorAll("button[data-tab]").forEach(b => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          ["presets", "fx", "mixer", "pads"].forEach(id => {
+            const panel = document.getElementById(`tab-${id}`);
+            if (panel) panel.classList.toggle("hidden", id !== target);
+          });
+        });
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === "ArrowUp") {
+          e.preventDefault();
+          setBpm(state.bpm + (e.shiftKey ? 5 : 1));
+        } else if (e.code === "ArrowDown") {
+          e.preventDefault();
+          setBpm(state.bpm - (e.shiftKey ? 5 : 1));
+        } else if (e.key === "a" || e.key === "A") {
+          state.editBank = "A";
+          updateBankButtons();
+          buildSequencerDOM();
+        } else if (e.key === "b" || e.key === "B") {
+          state.editBank = "B";
+          updateBankButtons();
+          buildSequencerDOM();
+        } else if (e.key >= "1" && e.key <= "6") {
+          const idx = Number(e.key) - 1;
+          const tr = state.tracks[idx];
+          if (tr) {
+            ensureAudio();
+            triggerDrumVoice(tr.id, audioCtx.currentTime, 2, true);
+            flashPadVisual(tr.id);
+          }
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("themechange", resizeCanvas);
+
+      /* ============================================================
+         INIT
+      ============================================================ */
+      buildMixerDOM();
+      buildLivePadsDOM();
+      loadPreset("street_grind");
+      updateBankButtons();
+      resizeCanvas();
+      requestAnimationFrame(drawScope);
+    })();
+  </script>
+</body>
+</html>

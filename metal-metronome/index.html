@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON PULSE — Heavy Metal Guitar Metronome</title>
+  <meta name="description" content="High-precision heavy metal guitar metronome featuring gallop &amp; sextuplet subdivisions, double-kick triggers, odd meters, progressive speed trainer, gap trainer, and metal tuning drones." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0c0e;
+      color: #e5e7eb;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    /* Tolex outer wrap & brushed steel rack chassis */
+    .tolex-bg {
+      background-color: #0b0c0e;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 0);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+    }
+
+    .amp-chassis {
+      background: linear-gradient(180deg, #1b1e24 0%, #13151a 48%, #0f1115 100%);
+      border: 1px solid #2e333d;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    .brushed-plate {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #232730 0%, #171a20 100%);
+      border-bottom: 1px solid #2d323c;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .amp-grille {
+      background-color: #090a0c;
+      background-image:
+        radial-gradient(circle at center, #1b1e24 1.25px, transparent 1.35px);
+      background-size: 6px 6px;
+      box-shadow:
+        inset 0 3px 10px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .led-display-well {
+      background: linear-gradient(180deg, #07080a 0%, #0d0f13 100%);
+      border: 1px solid #2a2f38;
+      box-shadow:
+        inset 0 4px 16px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .rack-screw {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7b8494, #2b303a 65%, #121418 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .rack-screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background: #0d0f12;
+      transform: translateY(-50%) rotate(-28deg);
+    }
+
+    .metal-btn {
+      background: linear-gradient(180deg, #2c313c 0%, #1c2028 100%);
+      border: 1px solid #3c424f;
+      color: #e5e7eb;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.07s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .metal-btn:hover {
+      background: linear-gradient(180deg, #353b48 0%, #232832 100%);
+      border-color: #525a6a;
+    }
+
+    .metal-btn:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    .metal-btn-active {
+      background: linear-gradient(180deg, #4b181b 0%, #2a0d0f 100%);
+      border-color: #b91c1c;
+      color: #fef2f2;
+      box-shadow:
+        inset 0 1px 0 rgba(248, 113, 113, 0.25),
+        0 0 10px rgba(220, 38, 38, 0.22);
+    }
+
+    .metal-btn-active:hover {
+      background: linear-gradient(180deg, #5c1d21 0%, #351013 100%);
+      border-color: #dc2626;
+    }
+
+    .stomp-play {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 55%, #7f1d1d 100%);
+      border: 1px solid #ef4444;
+      color: #ffffff;
+      box-shadow:
+        0 4px 14px rgba(185, 28, 28, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stomp-play:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        0 6px 18px rgba(220, 38, 38, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .stomp-play:active {
+      transform: translateY(1px);
+    }
+
+    .stomp-play.is-playing {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border-color: #f59e0b;
+      box-shadow:
+        0 4px 16px rgba(245, 158, 11, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* BPM LED Glow */
+    .bpm-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: #ff3b3b;
+      text-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 0 4px rgba(239, 68, 68, 0.75);
+      letter-spacing: 0.04em;
+    }
+
+    .amber-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: #fbbf24;
+      text-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Custom Heavy Metal Range Slider */
+    input[type="range"].amp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #0a0b0e;
+      border-radius: 4px;
+      border: 1px solid #2d323c;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+      outline: none;
+    }
+
+    input[type="range"].amp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d1d5db 0%, #6b7280 48%, #374151 100%);
+      border: 1px solid #111317;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].amp-slider::-moz-range-thumb {
+      width: 20px;
+      height: 22px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d1d5db 0%, #6b7280 48%, #374151 100%);
+      border: 1px solid #111317;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    /* Beat Pad States */
+    .beat-pad {
+      position: relative;
+      background: linear-gradient(180deg, #21252e 0%, #15181e 100%);
+      border: 1px solid #323844;
+      transition: transform 0.06s ease, box-shadow 0.08s ease, border-color 0.08s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .beat-pad .led-bar {
+      height: 5px;
+      border-radius: 2px;
+      transition: background-color 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .beat-pad[data-level="3"] .led-bar {
+      background-color: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    }
+
+    .beat-pad[data-level="2"] .led-bar {
+      background-color: #f59e0b;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+    }
+
+    .beat-pad[data-level="1"] .led-bar {
+      background-color: #6b7280;
+    }
+
+    .beat-pad[data-level="0"] .led-bar {
+      background-color: #1f232b;
+    }
+
+    .beat-pad[data-level="0"] {
+      opacity: 0.55;
+    }
+
+    .beat-pad.beat-firing {
+      transform: scale(1.03);
+      border-color: #f87171;
+      background: linear-gradient(180deg, #3c181b 0%, #241012 100%);
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+    }
+
+    .beat-pad.beat-firing-amber {
+      transform: scale(1.03);
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #3b2a12 0%, #23190b 100%);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Visual flash overlay */
+    .flash-ring {
+      transition: box-shadow 0.14s ease-out;
+    }
+    .flash-ring.hit-accent {
+      box-shadow: inset 0 0 0 3px rgba(239, 68, 68, 0.9), 0 0 28px rgba(239, 68, 68, 0.35);
+    }
+    .flash-ring.hit-normal {
+      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.55);
+    }
+
+    /* Rack Section Card */
+    .rack-module {
+      background: linear-gradient(180deg, #171a21 0%, #12141a 100%);
+      border: 1px solid #292e38;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    /* Tab bar */
+    .rack-tab {
+      border-bottom: 2px solid transparent;
+      color: #9ca3af;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .rack-tab:hover {
+      color: #f3f4f6;
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+    .rack-tab.active {
+      color: #f87171;
+      border-bottom-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.07);
+    }
+
+    /* Status Jewel Lamp */
+    .jewel-lamp {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6b1d1d, #2a0a0a 70%);
+      border: 1px solid #4b5563;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+      transition: all 0.15s ease;
+    }
+    .jewel-lamp.active {
+      background: radial-gradient(circle at 35% 35%, #fecaca, #ef4444 55%, #991b1b 100%);
+      border-color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.95), 0 0 4px rgba(254, 202, 202, 0.8);
+    }
+    .jewel-lamp.silent {
+      background: radial-gradient(circle at 35% 35%, #fef3c7, #f59e0b 55%, #92400e 100%);
+      border-color: #fde68a;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+    }
+
+    /* Dark inputs */
+    .amp-input {
+      background-color: #0b0d11;
+      border: 1px solid #323845;
+      color: #f3f4f6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .amp-input:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+    }
+  </style>
+</head>
+<body class="tolex-bg min-h-screen p-2 sm:p-3 flex justify-center items-start">
+
+  <main id="amp-chassis" class="amp-chassis flash-ring w-full max-w-2xl rounded-lg overflow-hidden">
+
+    <!-- TOP FACEPLATE HEADER -->
+    <header class="brushed-plate px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="rack-screw" aria-hidden="true"></span>
+        <div class="flex items-center gap-2 min-w-0">
+          <!-- Metal Lightning / Pick Emblem -->
+          <svg class="w-5 h-5 text-red-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 2L4 13.5h6.2L9.5 22 20 10.5h-6.2L13.5 2z" />
+          </svg>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-black tracking-widest uppercase text-zinc-100 leading-none truncate">
+              IRON PULSE <span class="text-red-500 font-bold">MK-IV</span>
+            </h1>
+            <p class="text-xs text-zinc-400 tracking-wider uppercase mt-0.5 truncate">
+              High-Gain Guitar Metronome
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <button id="btn-visual-flash" type="button" title="Toggle visual beat strobe"
+          class="metal-btn metal-btn-active px-2 py-1 rounded text-xs font-semibold tracking-wide uppercase flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-red-500" id="flash-dot"></span>
+          <span>Flash</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 pl-1 border-l border-zinc-700">
+          <span id="power-jewel" class="jewel-lamp" title="Metronome status"></span>
+          <span id="status-label" class="text-xs font-mono uppercase tracking-wider text-zinc-400 hidden sm:inline">STBY</span>
+        </div>
+        <span class="rack-screw hidden sm:inline-block" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <!-- MAIN RACK BODY -->
+    <div class="p-3 space-y-3">
+
+      <!-- DISPLAY & VISUALIZER MODULE -->
+      <section aria-label="Tempo display and beat visualizer" class="led-display-well rounded-md p-3 space-y-2.5">
+        <!-- Top Status Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b border-zinc-800/90 pb-2">
+          <div class="flex items-center gap-2">
+            <span id="display-meter" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-amber-400 font-bold">4/4</span>
+            <span id="display-subdiv" class="text-zinc-300 uppercase tracking-wide">16th Notes</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="display-bar-beat" class="amber-readout font-bold tracking-wider">BAR 01 · BEAT 1/4</span>
+            <span id="display-mode-badge" class="hidden px-2 py-0.5 rounded bg-red-950/90 border border-red-700 text-red-300 font-bold uppercase tracking-wider">RAMP</span>
+          </div>
+        </div>
+
+        <!-- Giant BPM Readout + Live Canvas Visualizer -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <!-- Digital BPM Counter -->
+          <div class="sm:col-span-5 flex flex-col items-center sm:items-start justify-center py-1">
+            <div class="flex items-baseline gap-2">
+              <span id="bpm-value" class="bpm-readout text-5xl sm:text-6xl font-black leading-none select-none">140</span>
+              <div class="flex flex-col">
+                <span class="text-xs font-mono font-bold text-red-400 uppercase tracking-widest">BPM</span>
+                <span id="bpm-unit-label" class="text-xs font-mono text-zinc-400">♩ pulse</span>
+              </div>
+            </div>
+            <div id="tempo-marking" class="text-xs font-mono uppercase tracking-widest text-zinc-400 mt-1">
+              MID-TEMPO CRUSH
+            </div>
+          </div>
+
+          <!-- Oscilloscope / Pendulum + VU Canvas -->
+          <div class="sm:col-span-7 amp-grille rounded border border-zinc-800 p-1.5">
+            <canvas id="visualizer-canvas" class="w-full h-24 block rounded-sm"></canvas>
+          </div>
+        </div>
+
+        <!-- Speed Trainer Live Progress Bar (shown only when enabled) -->
+        <div id="trainer-hud" class="hidden pt-2 border-t border-zinc-800/90 space-y-1">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span id="trainer-hud-text" class="text-amber-400">SPEED RAMP: 120 → 180 BPM (+5 / 4 bars)</span>
+            <span id="trainer-hud-next" class="text-zinc-400">Next bump in 4 bars</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+            <div id="trainer-progress-bar" class="h-full bg-gradient-to-r from-red-700 via-red-500 to-amber-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSPORT & TEMPO CONTROLS -->
+      <section aria-label="Transport and tempo controls" class="rack-module rounded-md p-3 space-y-3">
+        <!-- Main Footswitch Row -->
+        <div class="grid grid-cols-12 gap-2">
+          <button id="btn-play-stop" type="button"
+            class="stomp-play col-span-7 sm:col-span-8 py-3 px-4 rounded-md font-black tracking-widest uppercase text-sm sm:text-base flex items-center justify-center gap-2.5">
+            <svg id="icon-play" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="icon-stop" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 6h12v12H6z" />
+            </svg>
+            <span id="play-stop-text">ENGAGE CLICK</span>
+          </button>
+
+          <button id="btn-tap-tempo" type="button"
+            class="metal-btn col-span-5 sm:col-span-4 py-3 px-3 rounded-md font-bold tracking-wider uppercase text-xs sm:text-sm flex flex-col items-center justify-center leading-tight">
+            <span>TAP TEMPO</span>
+            <span id="tap-hint" class="text-xs text-zinc-400 font-mono font-normal">Key: T</span>
+          </button>
+        </div>
+
+        <!-- Precision BPM Slider -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-mono text-zinc-400">
+            <span>40 DOOM</span>
+            <span>140 GROOVE</span>
+            <span>220 THRASH</span>
+            <span>300 HYPER</span>
+          </div>
+          <input id="bpm-slider" type="range" min="40" max="300" step="1" value="140" class="amp-slider" aria-label="Tempo BPM slider" />
+        </div>
+
+        <!-- Step Buttons -->
+        <div class="grid grid-cols-6 gap-1.5">
+          <button type="button" data-bpm-delta="-10" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">-10</button>
+          <button type="button" data-bpm-delta="-5" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">-5</button>
+          <button type="button" data-bpm-delta="-1" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">-1</button>
+          <button type="button" data-bpm-delta="1" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">+1</button>
+          <button type="button" data-bpm-delta="5" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">+5</button>
+          <button type="button" data-bpm-delta="10" class="metal-btn py-1.5 rounded text-xs font-mono font-bold">+10</button>
+        </div>
+      </section>
+
+      <!-- BEAT ACCENT SEQUENCER & TIME SIGNATURE -->
+      <section aria-label="Beat accent sequencer and time signature" class="rack-module rounded-md p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-300">Beat Accents</h2>
+            <span class="text-xs text-zinc-400 hidden sm:inline">(Click pad: Red=Accent · Amber=Hit · Gray=Ghost · Off=Mute)</span>
+          </div>
+
+          <!-- Time Signature Controls -->
+          <div class="flex items-center gap-1.5">
+            <label for="select-meter" class="sr-only">Time Signature Preset</label>
+            <select id="select-meter" class="amp-input rounded px-2 py-1 text-xs font-bold cursor-pointer">
+              <option value="4/4" selected>4/4 Standard</option>
+              <option value="3/4">3/4 Waltz</option>
+              <option value="6/8">6/8 Doom/Ballad</option>
+              <option value="5/4">5/4 Prog</option>
+              <option value="7/8">7/8 Djent/Prog</option>
+              <option value="9/8">9/8 Odd Groove</option>
+              <option value="11/8">11/8 Tech Prog</option>
+              <option value="12/8">12/8 Heavy Shuffle</option>
+              <option value="15/16">15/16 Djent Breakdown</option>
+            </select>
+
+            <div class="flex items-center bg-zinc-950 border border-zinc-700 rounded overflow-hidden">
+              <button id="btn-beats-minus" type="button" aria-label="Decrease beats per bar" class="px-2 py-1 text-xs font-mono hover:bg-zinc-800 text-zinc-300">−</button>
+              <span id="beats-count-badge" class="px-1.5 text-xs font-mono font-bold text-amber-400">4</span>
+              <button id="btn-beats-plus" type="button" aria-label="Increase beats per bar" class="px-2 py-1 text-xs font-mono hover:bg-zinc-800 text-zinc-300">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat Pads Grid -->
+        <div id="beat-pads-container" class="grid grid-cols-4 gap-1.5"></div>
+      </section>
+
+      <!-- SUBDIVISIONS & SOUND ENGINE -->
+      <section aria-label="Subdivisions and sound kit" class="rack-module rounded-md p-3 space-y-3">
+        <!-- Subdivisions -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-300">Subdivision / Riff Pattern</h2>
+            <span id="subdiv-pattern-hint" class="text-xs font-mono text-zinc-400">1 e &amp; a</span>
+          </div>
+          <div id="subdiv-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+            <button type="button" data-subdiv="quarter" class="metal-btn py-2 px-1 rounded flex flex-col items-center gap-1" title="Quarter notes (1 per beat)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <ellipse cx="12" cy="15" rx="3.5" ry="2.6" transform="rotate(-20 12 15)"/>
+                <rect x="14.5" y="3" width="1.6" height="12"/>
+              </svg>
+              <span class="text-xs font-mono leading-none">1/4</span>
+            </button>
+
+            <button type="button" data-subdiv="eighth" class="metal-btn py-2 px-1 rounded flex flex-col items-center gap-1" title="Eighth notes (2 per beat)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <ellipse cx="7" cy="15" rx="3" ry="2.2" transform="rotate(-20 7 15)"/>
+                <rect x="9.2" y="4" width="1.5" height="11"/>
+                <ellipse cx="19" cy="15" rx="3" ry="2.2" transform="rotate(-20 19 15)"/>
+                <rect x="21.2" y="4" width="1.5" height="11"/>
+                <rect x="9.2" y="3.5" width="13.5" height="2.4"/>
+              </svg>
+              <span class="text-xs font-mono leading-none">8th</span>
+            </button>
+
+            <button type="button" data-subdiv="triplet" class="metal-btn py-2 px-1 rounded flex flex-col items-center gap-1" title="Triplets (3 per beat)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <circle cx="5.5" cy="15.5" r="2.2"/>
+                <circle cx="14" cy="15.5" r="2.2"/>
+                <circle cx="22.5" cy="15.5" r="2.2"/>
+                <rect x="7" y="5" width="1.3" height="10.5"/>
+                <rect x="15.5" y="5" width="1.3" height="10.5"/>
+                <rect x="24" y="5" width="1.3" height="10.5"/>
+                <rect x="7" y="4.5" width="18.3" height="2"/>
+              </svg>
+              <span class="text-xs font-mono leading-none">Trip</span>
+            </button>
+
+            <button type="button" data-subdiv="sixteenth" class="metal-btn metal-btn-active py-2 px-1 rounded flex flex-col items-center gap-1" title="Sixteenth notes (4 per beat)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <circle cx="4" cy="16" r="1.9"/>
+                <circle cx="10.5" cy="16" r="1.9"/>
+                <circle cx="17" cy="16" r="1.9"/>
+                <circle cx="23.5" cy="16" r="1.9"/>
+                <rect x="5.2" y="4" width="1.2" height="12"/>
+                <rect x="11.7" y="4" width="1.2" height="12"/>
+                <rect x="18.2" y="4" width="1.2" height="12"/>
+                <rect x="24.7" y="4" width="1.2" height="12"/>
+                <rect x="5.2" y="3.5" width="20.7" height="1.8"/>
+                <rect x="5.2" y="6.8" width="20.7" height="1.8"/>
+              </svg>
+              <span class="text-xs font-mono leading-none">16th</span>
+            </button>
+
+            <button type="button" data-subdiv="gallop" class="metal-btn py-2 px-1 rounded flex flex-col items-center gap-1" title="Metal Gallop (8th + two 16ths)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="16" r="2.1"/>
+                <circle cx="16" cy="16" r="1.9"/>
+                <circle cx="22.5" cy="16" r="1.9"/>
+                <rect x="6.4" y="4" width="1.3" height="12"/>
+                <rect x="17.2" y="4" width="1.3" height="12"/>
+                <rect x="23.7" y="4" width="1.3" height="12"/>
+                <rect x="6.4" y="3.5" width="18.6" height="1.9"/>
+                <rect x="17.2" y="6.8" width="7.8" height="1.8"/>
+              </svg>
+              <span class="text-xs font-mono leading-none">Glp</span>
+            </button>
+
+            <button type="button" data-subdiv="rev_gallop" class="metal-btn py-2 px-1 rounded flex flex-col items-center gap-1" title="Reverse Gallop (two 16ths + 8th)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <circle cx="4.5" cy="16" r="1.9"/>
+                <circle cx="11" cy="16" r="1.9"/>
+                <circle cx="21" cy="16" r="2.1"/>
+                <rect x="5.7" y="4" width="1.3" height="12"/>
+                <rect x="12.2" y="4" width="1.3" height="12"/>
+                <rect x="22.4" y="4" width="1.3" height="12"/>
+                <rect x="5.7" y="3.5" width="18" height="1.9"/>
+                <rect x="5.7" y="6.8" width="7.8" height="1.8"/>
+              </svg>
+              <span class="text-xs font-mono leading-none">Rev</span>
+            </button>
+
+            <button type="button" data-subdiv="sextuplet" class="metal-btn py-2 px-1 rounded flex flex-col items-center gap-1 col-span-2 sm:col-span-1" title="Sextuplets (6 per beat - Shred runs)">
+              <svg class="w-7 h-5" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+                <circle cx="3" cy="16" r="1.5"/>
+                <circle cx="7.4" cy="16" r="1.5"/>
+                <circle cx="11.8" cy="16" r="1.5"/>
+                <circle cx="16.2" cy="16" r="1.5"/>
+                <circle cx="20.6" cy="16" r="1.5"/>
+                <circle cx="25" cy="16" r="1.5"/>
+                <rect x="3" y="4" width="22" height="1.7"/>
+                <rect x="3" y="7" width="22" height="1.7"/>
+                <text x="14" y="13.5" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold">6</text>
+              </svg>
+              <span class="text-xs font-mono leading-none">6-Shr</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sound Kit & Mixer Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2 border-t border-zinc-800/90 items-center">
+          <div class="sm:col-span-5 space-y-1">
+            <label for="select-sound" class="block text-xs font-bold uppercase tracking-widest text-zinc-400">Click Rig / Sound</label>
+            <select id="select-sound" class="amp-input w-full rounded px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+              <option value="doublekick" selected>Double-Kick Trigger + China</option>
+              <option value="rimshot">Metal Drumstick / Rimshot</option>
+              <option value="cowbell">Thrash Cowbell / Clank</option>
+              <option value="ridebell">Heavy Ride Bell + Hat</option>
+              <option value="digital">Piercing Studio Click</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-7 grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="slider-master-vol" class="text-zinc-400 uppercase">Master</label>
+                <span id="val-master-vol" class="text-zinc-200">85%</span>
+              </div>
+              <input id="slider-master-vol" type="range" min="0" max="100" value="85" class="amp-slider" />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono">
+                <label for="slider-sub-vol" class="text-zinc-400 uppercase">Sub Mix</label>
+                <span id="val-sub-vol" class="text-zinc-200">65%</span>
+              </div>
+              <input id="slider-sub-vol" type="range" min="0" max="100" value="65" class="amp-slider" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM RACK MODULE WITH TABS (PRESETS / SPEED TRAINER / GAP TRAINER / TUNER) -->
+      <section aria-label="Metal practice tools" class="rack-module rounded-md overflow-hidden">
+        <div role="tablist" class="flex border-b border-zinc-800 bg-zinc-950/60 overflow-x-auto whitespace-nowrap">
+          <button type="button" role="tab" aria-selected="true" data-tab="presets" class="rack-tab active flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Metal Presets
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="speed" class="rack-tab flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Speed Trainer
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="gap" class="rack-tab flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Gap Groove
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="tuner" class="rack-tab flex-1 px-3 py-2 text-xs font-bold uppercase tracking-wider">
+            Metal Tuner
+          </button>
+        </div>
+
+        <!-- TAB 1: METAL PRESETS -->
+        <div id="tab-presets" class="p-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="presets-grid">
+            <button type="button" data-preset="doom" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Doom / Sludge</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">68 BPM · 4/4 · 8th</div>
+            </button>
+            <button type="button" data-preset="groove" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-amber-400 uppercase">Groove Chug</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">114 BPM · 4/4 · 16th</div>
+            </button>
+            <button type="button" data-preset="gallop" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Iron Gallop</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">165 BPM · 4/4 · Glp</div>
+            </button>
+            <button type="button" data-preset="thrash" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Bay Thrash</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">196 BPM · 4/4 · 8th</div>
+            </button>
+            <button type="button" data-preset="djent" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-amber-400 uppercase">Djent 7/8</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">142 BPM · 7/8 · 16th</div>
+            </button>
+            <button type="button" data-preset="prog5" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-amber-400 uppercase">Prog Odd 5/4</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">132 BPM · 5/4 · 8th</div>
+            </button>
+            <button type="button" data-preset="shred" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Sweep Shred</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">128 BPM · 4/4 · 6-Shr</div>
+            </button>
+            <button type="button" data-preset="techdeath" class="metal-btn p-2 rounded text-left">
+              <div class="text-xs font-black tracking-wider text-red-400 uppercase">Tech Death</div>
+              <div class="text-xs font-mono text-zinc-400 mt-0.5">225 BPM · 4/4 · 16th</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: SHRED SPEED TRAINER -->
+        <div id="tab-speed" class="p-3 hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-200">Progressive Shred Ramp</h3>
+              <p class="text-xs text-zinc-400">Automatically raises BPM every N bars to build alternate &amp; sweep picking speed.</p>
+            </div>
+            <button id="btn-toggle-trainer" type="button" class="metal-btn px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+              Enable Ramp
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="space-y-1 block">
+              <span class="text-xs font-mono text-zinc-400 uppercase">Start BPM</span>
+              <input id="input-ramp-start" type="number" min="40" max="295" value="110" class="amp-input w-full rounded px-2 py-1.5 text-xs font-bold" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs font-mono text-zinc-400 uppercase">Target BPM</span>
+              <input id="input-ramp-target" type="number" min="45" max="300" value="180" class="amp-input w-full rounded px-2 py-1.5 text-xs font-bold" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs font-mono text-zinc-400 uppercase">+ BPM Step</span>
+              <input id="input-ramp-step" type="number" min="1" max="30" value="5" class="amp-input w-full rounded px-2 py-1.5 text-xs font-bold" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs font-mono text-zinc-400 uppercase">Every Bars</span>
+              <input id="input-ramp-bars" type="number" min="1" max="32" value="4" class="amp-input w-full rounded px-2 py-1.5 text-xs font-bold" />
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span id="trainer-status-desc" class="text-xs font-mono text-zinc-400">Inactive — press Enable Ramp to lock tempo progression.</span>
+            <button id="btn-reset-trainer" type="button" class="metal-btn px-2.5 py-1 rounded text-xs font-mono uppercase">Reset to Start</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: GAP GROOVE TRAINER -->
+        <div id="tab-gap" class="p-3 hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-200">Silent Bar Pocket Trainer</h3>
+              <p class="text-xs text-zinc-400">Mutes the click periodically so you can test if your chugging stays tight to the grid.</p>
+            </div>
+            <button id="btn-toggle-gap" type="button" class="metal-btn px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider">
+              Enable Gap
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label class="space-y-1 block">
+              <span class="text-xs font-mono text-zinc-400 uppercase">Audible Bars</span>
+              <input id="input-gap-on" type="number" min="1" max="16" value="3" class="amp-input w-full rounded px-2 py-1.5 text-xs font-bold" />
+            </label>
+            <label class="space-y-1 block">
+              <span class="text-xs font-mono text-zinc-400 uppercase">Silent Bars</span>
+              <input id="input-gap-off" type="number" min="1" max="8" value="1" class="amp-input w-full rounded px-2 py-1.5 text-xs font-bold" />
+            </label>
+            <div class="col-span-2 sm:col-span-1 flex items-end">
+              <div id="gap-cycle-preview" class="w-full amp-input rounded px-2.5 py-1.5 text-xs text-amber-400 text-center font-bold">
+                3 ON / 1 MUTE
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: METAL GUITAR TUNER DRONES -->
+        <div id="tab-tuner" class="p-3 hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="select-tuning" class="text-xs font-bold uppercase tracking-wider text-zinc-300">Tuning:</label>
+              <select id="select-tuning" class="amp-input rounded px-2 py-1 text-xs font-semibold cursor-pointer">
+                <option value="e_std">E Standard (E A D G B E)</option>
+                <option value="eb_std">Eb Standard (Eb Ab Db Gb Bb Eb)</option>
+                <option value="drop_d">Drop D (D A D G B E)</option>
+                <option value="d_std">D Standard (D G C F A D)</option>
+                <option value="drop_c" selected>Drop C (C G C F A D)</option>
+                <option value="drop_b">Drop B (B F# B E G# C#)</option>
+                <option value="seven_b">7-String B Std (B E A D G B E)</option>
+                <option value="drop_a">7-String Drop A (A E A D G B E)</option>
+              </select>
+            </div>
+            <button id="btn-stop-drone" type="button" class="metal-btn px-2.5 py-1 rounded text-xs font-mono uppercase">
+              Mute Tone
+            </button>
+          </div>
+
+          <div id="tuner-strings-grid" class="grid grid-cols-6 gap-1.5"></div>
+          <p class="text-xs text-zinc-400">Tap any string pad to toggle a sustained reference tone (rich harmonic guitar timbre) for tuning up before practice.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- FOOTER BAR -->
+    <footer class="px-3 py-2 bg-zinc-950/90 border-t border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+      <div class="flex items-center gap-2">
+        <span class="rack-screw" aria-hidden="true"></span>
+        <span>KEYS: <strong class="text-zinc-200">SPACE</strong> Play · <strong class="text-zinc-200">↑/↓</strong> ±1 BPM · <strong class="text-zinc-200">SHIFT+↑/↓</strong> ±5 · <strong class="text-zinc-200">T</strong> Tap</span>
+      </div>
+      <span class="text-zinc-500">48kHz WEB AUDIO ENGINE</span>
+    </footer>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================
+         STATE & CONFIGURATION
+      ============================================================ */
+      const SUBDIVISIONS = {
+        quarter: {
+          label: "Quarter Notes",
+          hint: "1  2  3  4",
+          offsets: [{ t: 0, main: true }]
+        },
+        eighth: {
+          label: "8th Notes",
+          hint: "1 & 2 &",
+          offsets: [{ t: 0, main: true }, { t: 0.5, main: false, mid: true }]
+        },
+        triplet: {
+          label: "Triplets",
+          hint: "1 trip let",
+          offsets: [{ t: 0, main: true }, { t: 1 / 3, main: false }, { t: 2 / 3, main: false }]
+        },
+        sixteenth: {
+          label: "16th Notes",
+          hint: "1 e & a",
+          offsets: [
+            { t: 0, main: true },
+            { t: 0.25, main: false },
+            { t: 0.5, main: false, mid: true },
+            { t: 0.75, main: false }
+          ]
+        },
+        gallop: {
+          label: "Metal Gallop",
+          hint: "1 - & a  (Chug-da-da)",
+          offsets: [
+            { t: 0, main: true },
+            { t: 0.5, main: false, mid: true },
+            { t: 0.75, main: false }
+          ]
+        },
+        rev_gallop: {
+          label: "Reverse Gallop",
+          hint: "1 e & -  (Da-da-chug)",
+          offsets: [
+            { t: 0, main: true },
+            { t: 0.25, main: false },
+            { t: 0.5, main: false, mid: true }
+          ]
+        },
+        sextuplet: {
+          label: "Sextuplets",
+          hint: "1 2 3 4 5 6 (Shred)",
+          offsets: [
+            { t: 0, main: true },
+            { t: 1 / 6, main: false },
+            { t: 2 / 6, main: false },
+            { t: 3 / 6, main: false, mid: true },
+            { t: 4 / 6, main: false },
+            { t: 5 / 6, main: false }
+          ]
+        }
+      };
+
+      const PRESETS = {
+        doom:      { bpm: 68,  meter: "4/4",  beats: 4, denom: 4, subdiv: "eighth",    sound: "doublekick", accents: [3, 2, 2, 2] },
+        groove:    { bpm: 114, meter: "4/4",  beats: 4, denom: 4, subdiv: "sixteenth", sound: "doublekick", accents: [3, 2, 3, 2] },
+        gallop:    { bpm: 165, meter: "4/4",  beats: 4, denom: 4, subdiv: "gallop",    sound: "rimshot",    accents: [3, 2, 2, 2] },
+        thrash:    { bpm: 196, meter: "4/4",  beats: 4, denom: 4, subdiv: "eighth",    sound: "cowbell",    accents: [3, 2, 2, 2] },
+        djent:     { bpm: 142, meter: "7/8",  beats: 7, denom: 8, subdiv: "sixteenth", sound: "doublekick", accents: [3, 1, 2, 1, 3, 1, 2] },
+        prog5:     { bpm: 132, meter: "5/4",  beats: 5, denom: 4, subdiv: "eighth",    sound: "ridebell",   accents: [3, 2, 2, 3, 2] },
+        shred:     { bpm: 128, meter: "4/4",  beats: 4, denom: 4, subdiv: "sextuplet", sound: "rimshot",    accents: [3, 2, 2, 2] },
+        techdeath: { bpm: 225, meter: "4/4",  beats: 4, denom: 4, subdiv: "sixteenth", sound: "doublekick", accents: [3, 2, 2, 2] }
+      };
+
+      const TUNINGS = {
+        e_std:   [{ n: "E2", f: 82.41 }, { n: "A2", f: 110.00 }, { n: "D3", f: 146.83 }, { n: "G3", f: 196.00 }, { n: "B3", f: 246.94 }, { n: "E4", f: 329.63 }],
+        eb_std:  [{ n: "Eb2", f: 77.78 }, { n: "Ab2", f: 103.83 }, { n: "Db3", f: 138.59 }, { n: "Gb3", f: 185.00 }, { n: "Bb3", f: 233.08 }, { n: "Eb4", f: 311.13 }],
+        drop_d:  [{ n: "D2", f: 73.42 }, { n: "A2", f: 110.00 }, { n: "D3", f: 146.83 }, { n: "G3", f: 196.00 }, { n: "B3", f: 246.94 }, { n: "E4", f: 329.63 }],
+        d_std:   [{ n: "D2", f: 73.42 }, { n: "G2", f: 98.00 },  { n: "C3", f: 130.81 }, { n: "F3", f: 174.61 }, { n: "A3", f: 220.00 }, { n: "D4", f: 293.66 }],
+        drop_c:  [{ n: "C2", f: 65.41 }, { n: "G2", f: 98.00 },  { n: "C3", f: 130.81 }, { n: "F3", f: 174.61 }, { n: "A3", f: 220.00 }, { n: "D4", f: 293.66 }],
+        drop_b:  [{ n: "B1", f: 61.74 }, { n: "F#2", f: 92.50 }, { n: "B2", f: 123.47 }, { n: "E3", f: 164.81 }, { n: "G#3", f: 207.65 }, { n: "C#4", f: 277.18 }],
+        seven_b: [{ n: "B1", f: 61.74 }, { n: "E2", f: 82.41 },  { n: "A2", f: 110.00 }, { n: "D3", f: 146.83 }, { n: "G3", f: 196.00 }, { n: "B3", f: 246.94 }, { n: "E4", f: 329.63 }],
+        drop_a:  [{ n: "A1", f: 55.00 }, { n: "E2", f: 82.41 },  { n: "A2", f: 110.00 }, { n: "D3", f: 146.83 }, { n: "G3", f: 196.00 }, { n: "B3", f: 246.94 }, { n: "E4", f: 329.63 }]
+      };
+
+      const state = {
+        bpm: 140,
+        beatsPerBar: 4,
+        denom: 4,
+        accents: [3, 2, 2, 2], // 3=Accent(Red), 2=Normal(Amber), 1=Ghost(Gray), 0=Mute
+        subdiv: "sixteenth",
+        sound: "doublekick",
+        masterVol: 0.85,
+        subVol: 0.65,
+        visualFlash: true,
+        isPlaying: false,
+
+        // Speed trainer
+        trainerEnabled: false,
+        rampStart: 110,
+        rampTarget: 180,
+        rampStep: 5,
+        rampBars: 4,
+        barsSinceRamp: 0,
+
+        // Gap trainer
+        gapEnabled: false,
+        gapOn: 3,
+        gapOff: 1,
+
+        // Scheduler tracking
+        currentBar: 0,
+        currentBeat: 0,
+        nextBeatTime: 0,
+        timerId: null,
+        visualQueue: [],
+
+        // Visualizer animation state
+        vuLevel: 0,
+        subPulse: 0,
+        lastBeatTime: 0,
+        lastBeatDuration: 60 / 140,
+        pendulumDir: 1,
+        isSilentBar: false,
+        historyBars: new Array(24).fill(0),
+
+        // Tap tempo
+        tapTimes: [],
+
+        // Tuning drone
+        activeDroneNote: null,
+        droneNodes: null
+      };
+
+      /* ============================================================
+         DOM REFERENCES
+      ============================================================ */
+      const el = {
+        chassis: document.getElementById("amp-chassis"),
+        powerJewel: document.getElementById("power-jewel"),
+        statusLabel: document.getElementById("status-label"),
+        btnFlash: document.getElementById("btn-visual-flash"),
+        flashDot: document.getElementById("flash-dot"),
+        displayMeter: document.getElementById("display-meter"),
+        displaySubdiv: document.getElementById("display-subdiv"),
+        displayBarBeat: document.getElementById("display-bar-beat"),
+        displayModeBadge: document.getElementById("display-mode-badge"),
+        bpmValue: document.getElementById("bpm-value"),
+        bpmUnitLabel: document.getElementById("bpm-unit-label"),
+        tempoMarking: document.getElementById("tempo-marking"),
+        canvas: document.getElementById("visualizer-canvas"),
+        trainerHud: document.getElementById("trainer-hud"),
+        trainerHudText: document.getElementById("trainer-hud-text"),
+        trainerHudNext: document.getElementById("trainer-hud-next"),
+        trainerProgressBar: document.getElementById("trainer-progress-bar"),
+        btnPlayStop: document.getElementById("btn-play-stop"),
+        iconPlay: document.getElementById("icon-play"),
+        iconStop: document.getElementById("icon-stop"),
+        playStopText: document.getElementById("play-stop-text"),
+        btnTap: document.getElementById("btn-tap-tempo"),
+        tapHint: document.getElementById("tap-hint"),
+        bpmSlider: document.getElementById("bpm-slider"),
+        selectMeter: document.getElementById("select-meter"),
+        btnBeatsMinus: document.getElementById("btn-beats-minus"),
+        btnBeatsPlus: document.getElementById("btn-beats-plus"),
+        beatsCountBadge: document.getElementById("beats-count-badge"),
+        beatPadsContainer: document.getElementById("beat-pads-container"),
+        subdivGrid: document.getElementById("subdiv-grid"),
+        subdivPatternHint: document.getElementById("subdiv-pattern-hint"),
+        selectSound: document.getElementById("select-sound"),
+        sliderMasterVol: document.getElementById("slider-master-vol"),
+        valMasterVol: document.getElementById("val-master-vol"),
+        sliderSubVol: document.getElementById("slider-sub-vol"),
+        valSubVol: document.getElementById("val-sub-vol"),
+        // Tabs
+        btnToggleTrainer: document.getElementById("btn-toggle-trainer"),
+        btnResetTrainer: document.getElementById("btn-reset-trainer"),
+        inputRampStart: document.getElementById("input-ramp-start"),
+        inputRampTarget: document.getElementById("input-ramp-target"),
+        inputRampStep: document.getElementById("input-ramp-step"),
+        inputRampBars: document.getElementById("input-ramp-bars"),
+        trainerStatusDesc: document.getElementById("trainer-status-desc"),
+        btnToggleGap: document.getElementById("btn-toggle-gap"),
+        inputGapOn: document.getElementById("input-gap-on"),
+        inputGapOff: document.getElementById("input-gap-off"),
+        gapCyclePreview: document.getElementById("gap-cycle-preview"),
+        selectTuning: document.getElementById("select-tuning"),
+        tunerStringsGrid: document.getElementById("tuner-strings-grid"),
+        btnStopDrone: document.getElementById("btn-stop-drone")
+      };
+
+      /* ============================================================
+         WEB AUDIO ENGINE (SYNTHESIZED METAL PERCUSSION + DRONE)
+      ============================================================ */
+      let audioCtx = null;
+      let masterGain = null;
+      let masterCompressor = null;
+      let noiseBuffer = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterCompressor = audioCtx.createDynamicsCompressor();
+          masterCompressor.threshold.value = -8;
+          masterCompressor.knee.value = 12;
+          masterCompressor.ratio.value = 6;
+          masterCompressor.attack.value = 0.002;
+          masterCompressor.release.value = 0.08;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.masterVol;
+
+          masterGain.connect(masterCompressor);
+          masterCompressor.connect(audioCtx.destination);
+
+          // Pre-build 0.5s white noise buffer for snare/china/hi-hat transients
+          const bufLen = Math.floor(audioCtx.sampleRate * 0.5);
+          noiseBuffer = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function triggerNoiseBurst(time, duration, filterFreq, filterType, gainVal, q = 1.2) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, time);
+        filter.Q.setValueAtTime(q, time);
+
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(Math.max(0.0001, gainVal), time);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+
+        src.start(time);
+        src.stop(time + duration + 0.01);
+      }
+
+      function playClickSound(time, accentLevel, isSubdiv, isMidSub) {
+        if (!audioCtx || accentLevel === 0) return;
+
+        // Calculate gain scaling
+        let baseGain = 0.85;
+        if (isSubdiv) {
+          baseGain = state.subVol * (isMidSub ? 0.62 : 0.44);
+          if (accentLevel === 1) baseGain *= 0.6;
+        } else {
+          if (accentLevel === 3) baseGain = 1.0;
+          else if (accentLevel === 2) baseGain = 0.78;
+          else if (accentLevel === 1) baseGain = 0.34;
+        }
+        if (baseGain <= 0.005) return;
+
+        const kit = state.sound;
+
+        if (kit === "doublekick") {
+          // Triggered Metal Kick (sub punch + clicky beater)
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+
+          const startFreq = isSubdiv ? 128 : (accentLevel === 3 ? 165 : 145);
+          const endFreq = isSubdiv ? 46 : 40;
+          const decay = isSubdiv ? 0.075 : 0.12;
+
+          osc.frequency.setValueAtTime(startFreq, time);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, time + 0.045);
+
+          g.gain.setValueAtTime(baseGain * 0.95, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + decay);
+
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + decay + 0.01);
+
+          // Clicky plastic beater transient so it slices through high-gain guitars
+          triggerNoiseBurst(time, 0.018, isSubdiv ? 4200 : 3400, "bandpass", baseGain * 0.55, 2.2);
+
+          // Accent beat 1 gets a sharp China/Crash metallic trash burst
+          if (!isSubdiv && accentLevel === 3) {
+            triggerNoiseBurst(time, 0.14, 5800, "highpass", baseGain * 0.42, 1.0);
+            const chinaOsc = audioCtx.createOscillator();
+            const cg = audioCtx.createGain();
+            chinaOsc.type = "square";
+            chinaOsc.frequency.setValueAtTime(980, time);
+            cg.gain.setValueAtTime(baseGain * 0.16, time);
+            cg.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+            chinaOsc.connect(cg);
+            cg.connect(masterGain);
+            chinaOsc.start(time);
+            chinaOsc.stop(time + 0.09);
+          }
+        } else if (kit === "rimshot") {
+          // Ultra-sharp woodblock/drumstick rim crack
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          const freq = isSubdiv ? (isMidSub ? 1050 : 880) : (accentLevel === 3 ? 1950 : 1380);
+          osc.frequency.setValueAtTime(freq, time);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.62, time + 0.025);
+
+          g.gain.setValueAtTime(baseGain * 0.9, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.038);
+
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.045);
+
+          triggerNoiseBurst(time, 0.022, 3200, "bandpass", baseGain * 0.65, 1.8);
+        } else if (kit === "cowbell") {
+          // Metallic dual-square thrash cowbell
+          const ratio = isSubdiv ? 0.78 : (accentLevel === 3 ? 1.18 : 1.0);
+          const f1 = 560 * ratio;
+          const f2 = 845 * ratio;
+          const dur = isSubdiv ? 0.045 : (accentLevel === 3 ? 0.12 : 0.08);
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(920 * ratio, time);
+          bp.Q.setValueAtTime(2.5, time);
+
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(baseGain * 0.65, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+          bp.connect(g);
+          g.connect(masterGain);
+
+          [f1, f2].forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(f, time);
+            osc.connect(bp);
+            osc.start(time);
+            osc.stop(time + dur + 0.01);
+          });
+        } else if (kit === "ridebell") {
+          // Heavy Ride Bell ping + tight closed hi-hat on subdivisions
+          if (isSubdiv) {
+            triggerNoiseBurst(time, 0.03, 8200, "highpass", baseGain * 0.55, 1.4);
+          } else {
+            const freqs = accentLevel === 3 ? [1180, 1790, 2940] : [980, 1490, 2410];
+            const dur = accentLevel === 3 ? 0.19 : 0.12;
+            freqs.forEach((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = idx === 0 ? "triangle" : "sine";
+              osc.frequency.setValueAtTime(f, time);
+              g.gain.setValueAtTime(baseGain * (0.38 / (idx + 1)), time);
+              g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start(time);
+              osc.stop(time + dur + 0.01);
+            });
+            triggerNoiseBurst(time, 0.025, 6500, "highpass", baseGain * 0.35, 1.0);
+          }
+        } else {
+          // Piercing Studio Digital Click
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          const freq = isSubdiv ? (isMidSub ? 1100 : 880) : (accentLevel === 3 ? 2200 : 1480);
+          osc.frequency.setValueAtTime(freq, time);
+          g.gain.setValueAtTime(baseGain * 0.85, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.04);
+        }
+      }
+
+      /* ============================================================
+         GUITAR TUNING REFERENCE DRONE
+      ============================================================ */
+      function stopDrone() {
+        if (state.droneNodes) {
+          const now = audioCtx ? audioCtx.currentTime : 0;
+          try {
+            state.droneNodes.gain.gain.cancelScheduledValues(now);
+            state.droneNodes.gain.gain.setTargetAtTime(0.0001, now, 0.03);
+            const nodesToStop = state.droneNodes;
+            setTimeout(() => {
+              try {
+                nodesToStop.osc1.stop();
+                nodesToStop.osc2.stop();
+                nodesToStop.osc1.disconnect();
+                nodesToStop.osc2.disconnect();
+                nodesToStop.filter.disconnect();
+                nodesToStop.gain.disconnect();
+              } catch (_) {}
+            }, 120);
+          } catch (_) {}
+          state.droneNodes = null;
+        }
+        state.activeDroneNote = null;
+        renderTunerStrings();
+      }
+
+      function toggleDrone(noteName, freq) {
+        ensureAudio();
+        if (state.activeDroneNote === noteName) {
+          stopDrone();
+          return;
+        }
+        stopDrone();
+
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        osc1.type = "sawtooth";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(Math.min(1800, freq * 6.5), now);
+        filter.Q.setValueAtTime(1.5, now);
+
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.24, now + 0.06);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.25;
+
+        osc1.connect(filter);
+        osc2.connect(g2);
+        g2.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+
+        state.droneNodes = { osc1, osc2, filter, gain: g };
+        state.activeDroneNote = noteName;
+        renderTunerStrings();
+      }
+
+      /* ============================================================
+         PRECISION LOOKAHEAD SCHEDULER
+      ============================================================ */
+      const LOOKAHEAD_MS = 25;
+      const SCHEDULE_AHEAD_SEC = 0.11;
+
+      function isBarSilent(barIndex) {
+        if (!state.gapEnabled) return false;
+        const cycleLen = state.gapOn + state.gapOff;
+        if (cycleLen <= 0) return false;
+        return (barIndex % cycleLen) >= state.gapOn;
+      }
+
+      function scheduleBeat(beatIdx, barIdx, time) {
+        const beatDur = 60.0 / state.bpm;
+        const accentLevel = state.accents[beatIdx] ?? 2;
+        const silent = isBarSilent(barIdx);
+        const subPattern = SUBDIVISIONS[state.subdiv] || SUBDIVISIONS.quarter;
+
+        subPattern.offsets.forEach((step, idx) => {
+          const hitTime = time + step.t * beatDur;
+          const isSub = !step.main;
+
+          if (!silent) {
+            playClickSound(hitTime, accentLevel, isSub, !!step.mid);
+          }
+
+          state.visualQueue.push({
+            time: hitTime,
+            beat: beatIdx,
+            bar: barIdx,
+            accentLevel: accentLevel,
+            isSub: isSub,
+            isMidSub: !!step.mid,
+            subIdx: idx,
+            beatDur: beatDur,
+            silent: silent,
+            bpmAtTime: state.bpm
+          });
+        });
+      }
+
+      function advanceBeat() {
+        const beatDur = 60.0 / state.bpm;
+        state.nextBeatTime += beatDur;
+        state.currentBeat++;
+
+        if (state.currentBeat >= state.beatsPerBar) {
+          state.currentBeat = 0;
+          state.currentBar++;
+
+          // Handle Progressive Speed Trainer ramp at bar boundary
+          if (state.trainerEnabled) {
+            state.barsSinceRamp++;
+            if (state.barsSinceRamp >= state.rampBars) {
+              state.barsSinceRamp = 0;
+              if (state.bpm < state.rampTarget) {
+                const nextBpm = Math.min(state.rampTarget, state.bpm + state.rampStep);
+                setBpm(nextBpm, false);
+              }
+            }
+            updateTrainerHud();
+          }
+        }
+      }
+
+      function schedulerTick() {
+        if (!state.isPlaying || !audioCtx) return;
+        while (state.nextBeatTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
+          scheduleBeat(state.currentBeat, state.currentBar, state.nextBeatTime);
+          advanceBeat();
+        }
+      }
+
+      function startMetronome() {
+        ensureAudio();
+        if (state.trainerEnabled && state.bpm < state.rampStart) {
+          setBpm(state.rampStart, false);
+        }
+        state.isPlaying = true;
+        state.currentBar = 0;
+        state.currentBeat = 0;
+        state.barsSinceRamp = 0;
+        state.visualQueue = [];
+        state.nextBeatTime = audioCtx.currentTime + 0.04;
+        state.lastBeatTime = state.nextBeatTime;
+        state.pendulumDir = 1;
+
+        state.timerId = window.setInterval(schedulerTick, LOOKAHEAD_MS);
+        updateTransportUI();
+        updateTrainerHud();
+      }
+
+      function stopMetronome() {
+        state.isPlaying = false;
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        state.visualQueue = [];
+        state.isSilentBar = false;
+        clearActiveBeatPads();
+        updateTransportUI();
+        el.displayBarBeat.textContent = `BAR 01 · BEAT 1/${state.beatsPerBar}`;
+      }
+
+      function togglePlay() {
+        if (state.isPlaying) stopMetronome();
+        else startMetronome();
+      }
+
+      /* ============================================================
+         UI UPDATES & CONTROLS
+      ============================================================ */
+      function getTempoMarking(bpm) {
+        if (bpm < 75) return "DOOM / SLUDGE CRUSH";
+        if (bpm < 105) return "HEAVY STOMP";
+        if (bpm < 135) return "GROOVE METAL CHUG";
+        if (bpm < 165) return "MID-HIGH SHRED";
+        if (bpm < 195) return "GALLOP / SPEED METAL";
+        if (bpm < 230) return "THRASH / BLAST ZONE";
+        return "HYPER TECH-DEATH";
+      }
+
+      function setBpm(newBpm, resetTrainerBar = false) {
+        const clamped = Math.max(40, Math.min(300, Math.round(newBpm)));
+        state.bpm = clamped;
+        el.bpmValue.textContent = String(clamped);
+        el.bpmSlider.value = String(clamped);
+        el.tempoMarking.textContent = getTempoMarking(clamped);
+        if (resetTrainerBar) state.barsSinceRamp = 0;
+        updateTrainerHud();
+      }
+
+      function updateTransportUI() {
+        if (state.isPlaying) {
+          el.btnPlayStop.classList.add("is-playing");
+          el.iconPlay.classList.add("hidden");
+          el.iconStop.classList.remove("hidden");
+          el.playStopText.textContent = "STOP CLICK";
+          el.powerJewel.classList.add("active");
+          el.powerJewel.classList.remove("silent");
+          el.statusLabel.textContent = "LIVE";
+          el.statusLabel.classList.remove("text-zinc-400");
+          el.statusLabel.classList.add("text-red-400");
+        } else {
+          el.btnPlayStop.classList.remove("is-playing");
+          el.iconPlay.classList.remove("hidden");
+          el.iconStop.classList.add("hidden");
+          el.playStopText.textContent = "ENGAGE CLICK";
+          el.powerJewel.classList.remove("active", "silent");
+          el.statusLabel.textContent = "STBY";
+          el.statusLabel.classList.add("text-zinc-400");
+          el.statusLabel.classList.remove("text-red-400", "text-amber-400");
+        }
+      }
+
+      function setTimeSignature(beats, denom, customAccents = null) {
+        const clampedBeats = Math.max(1, Math.min(16, beats));
+        state.beatsPerBar = clampedBeats;
+        state.denom = denom;
+
+        if (customAccents && customAccents.length === clampedBeats) {
+          state.accents = [...customAccents];
+        } else {
+          const next = [];
+          for (let i = 0; i < clampedBeats; i++) {
+            if (i < state.accents.length) next.push(state.accents[i]);
+            else next.push(i === 0 ? 3 : 2);
+          }
+          next[0] = next[0] ?? 3;
+          state.accents = next;
+        }
+
+        if (state.currentBeat >= state.beatsPerBar) {
+          state.currentBeat = 0;
+        }
+
+        el.displayMeter.textContent = `${state.beatsPerBar}/${state.denom}`;
+        el.beatsCountBadge.textContent = String(state.beatsPerBar);
+        el.bpmUnitLabel.textContent = state.denom === 4 ? "♩ pulse" : (state.denom === 8 ? "♪ pulse" : "♬ pulse");
+        el.displayBarBeat.textContent = `BAR ${String(state.currentBar + 1).padStart(2, "0")} · BEAT ${state.currentBeat + 1}/${state.beatsPerBar}`;
+
+        // Sync meter dropdown if matching
+        const meterVal = `${state.beatsPerBar}/${state.denom}`;
+        const hasOpt = Array.from(el.selectMeter.options).some(o => o.value === meterVal);
+        if (hasOpt) el.selectMeter.value = meterVal;
+
+        renderBeatPads();
+      }
+
+      function renderBeatPads() {
+        const count = state.beatsPerBar;
+        // Responsive grid columns depending on beat count
+        el.beatPadsContainer.className = "grid gap-1.5";
+        if (count <= 4) el.beatPadsContainer.classList.add("grid-cols-4");
+        else if (count === 5) el.beatPadsContainer.classList.add("grid-cols-5");
+        else if (count === 6) el.beatPadsContainer.classList.add("grid-cols-6");
+        else if (count === 7) el.beatPadsContainer.classList.add("grid-cols-7");
+        else if (count <= 8) el.beatPadsContainer.classList.add("grid-cols-4", "sm:grid-cols-8");
+        else if (count <= 12) el.beatPadsContainer.classList.add("grid-cols-4", "sm:grid-cols-6");
+        else el.beatPadsContainer.classList.add("grid-cols-4", "sm:grid-cols-8");
+
+        const levelLabels = ["MUTE", "GHOST", "HIT", "ACCNT"];
+        el.beatPadsContainer.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+          const level = state.accents[i] ?? 2;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.id = `beat-pad-${i}`;
+          btn.className = "beat-pad rounded p-2 flex flex-col items-center gap-1.5";
+          btn.dataset.index = String(i);
+          btn.dataset.level = String(level);
+          btn.title = `Beat ${i + 1}: ${levelLabels[level]} (click to cycle)`;
+          btn.innerHTML = `
+            <div class="led-bar w-full"></div>
+            <span class="text-sm font-mono font-black text-zinc-100 leading-none">${i + 1}</span>
+            <span class="text-xs font-mono text-zinc-400 leading-none">${levelLabels[level]}</span>
+          `;
+          btn.addEventListener("click", () => {
+            // Cycle: 3 -> 2 -> 1 -> 0 -> 3
+            state.accents[i] = (state.accents[i] + 3) % 4;
+            renderBeatPads();
+          });
+          el.beatPadsContainer.appendChild(btn);
+        }
+      }
+
+      function clearActiveBeatPads() {
+        const pads = el.beatPadsContainer.querySelectorAll(".beat-pad");
+        pads.forEach(p => p.classList.remove("beat-firing", "beat-firing-amber"));
+      }
+
+      function flashBeatPad(beatIdx, accentLevel) {
+        clearActiveBeatPads();
+        const pad = document.getElementById(`beat-pad-${beatIdx}`);
+        if (pad) {
+          pad.classList.add(accentLevel === 3 ? "beat-firing" : "beat-firing-amber");
+        }
+      }
+
+      function setSubdivision(subKey) {
+        if (!SUBDIVISIONS[subKey]) return;
+        state.subdiv = subKey;
+        const cfg = SUBDIVISIONS[subKey];
+        el.displaySubdiv.textContent = cfg.label;
+        el.subdivPatternHint.textContent = cfg.hint;
+
+        el.subdivGrid.querySelectorAll("button[data-subdiv]").forEach(btn => {
+          btn.classList.toggle("metal-btn-active", btn.dataset.subdiv === subKey);
+        });
+      }
+
+      function updateModeBadges() {
+        if (state.trainerEnabled && state.gapEnabled) {
+          el.displayModeBadge.textContent = "RAMP + GAP";
+          el.displayModeBadge.classList.remove("hidden");
+        } else if (state.trainerEnabled) {
+          el.displayModeBadge.textContent = "RAMP ON";
+          el.displayModeBadge.classList.remove("hidden");
+        } else if (state.gapEnabled) {
+          el.displayModeBadge.textContent = `GAP ${state.gapOn}/${state.gapOff}`;
+          el.displayModeBadge.classList.remove("hidden");
+        } else {
+          el.displayModeBadge.classList.add("hidden");
+        }
+      }
+
+      function updateTrainerHud() {
+        updateModeBadges();
+        if (!state.trainerEnabled) {
+          el.trainerHud.classList.add("hidden");
+          el.btnToggleTrainer.classList.remove("metal-btn-active");
+          el.btnToggleTrainer.textContent = "Enable Ramp";
+          el.trainerStatusDesc.textContent = "Inactive — press Enable Ramp to lock tempo progression.";
+          return;
+        }
+        el.trainerHud.classList.remove("hidden");
+        el.btnToggleTrainer.classList.add("metal-btn-active");
+        el.btnToggleTrainer.textContent = "Ramp Active";
+
+        const span = Math.max(1, state.rampTarget - state.rampStart);
+        const pct = Math.max(0, Math.min(100, ((state.bpm - state.rampStart) / span) * 100));
+        el.trainerProgressBar.style.width = `${pct.toFixed(1)}%`;
+
+        el.trainerHudText.textContent = `RAMP: ${state.rampStart} → ${state.rampTarget} BPM (+${state.rampStep} / ${state.rampBars} bars)`;
+        if (state.bpm >= state.rampTarget) {
+          el.trainerHudNext.textContent = "TARGET REACHED!";
+          el.trainerStatusDesc.textContent = `Target tempo ${state.rampTarget} BPM locked in!`;
+        } else {
+          const left = Math.max(1, state.rampBars - state.barsSinceRamp);
+          el.trainerHudNext.textContent = `+${state.rampStep} BPM in ${left} bar${left === 1 ? "" : "s"}`;
+          el.trainerStatusDesc.textContent = `Active: currently ${state.bpm} BPM (${Math.round(pct)}% to target).`;
+        }
+      }
+
+      function updateGapUI() {
+        updateModeBadges();
+        el.gapCyclePreview.textContent = `${state.gapOn} ON / ${state.gapOff} MUTE`;
+        if (state.gapEnabled) {
+          el.btnToggleGap.classList.add("metal-btn-active");
+          el.btnToggleGap.textContent = "Gap Active";
+        } else {
+          el.btnToggleGap.classList.remove("metal-btn-active");
+          el.btnToggleGap.textContent = "Enable Gap";
+        }
+      }
+
+      function renderTunerStrings() {
+        const list = TUNINGS[el.selectTuning.value] || TUNINGS.drop_c;
+        el.tunerStringsGrid.className = `grid gap-1.5 ${list.length === 7 ? "grid-cols-7" : "grid-cols-6"}`;
+        el.tunerStringsGrid.innerHTML = "";
+
+        list.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isActive = state.activeDroneNote === s.n;
+          btn.className = `metal-btn py-2 px-1 rounded flex flex-col items-center justify-center ${isActive ? "metal-btn-active" : ""}`;
+          btn.innerHTML = `
+            <span class="text-xs font-mono text-zinc-400">#${list.length - idx}</span>
+            <span class="text-sm font-mono font-black ${isActive ? "text-red-300" : "text-zinc-100"}">${s.n}</span>
+          `;
+          btn.addEventListener("click", () => toggleDrone(s.n, s.f));
+          el.tunerStringsGrid.appendChild(btn);
+        });
+      }
+
+      /* ============================================================
+         LIVE CANVAS VISUALIZER (PENDULUM + VU SPECTRUM)
+      ============================================================ */
+      const ctx = el.canvas.getContext("2d");
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = el.canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        el.canvas.width = Math.floor(rect.width * dpr);
+        el.canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      let flashTimeout = null;
+      function triggerChassisFlash(accentLevel) {
+        if (!state.visualFlash || accentLevel === 0) return;
+        el.chassis.classList.remove("hit-accent", "hit-normal");
+        void el.chassis.offsetWidth;
+        el.chassis.classList.add(accentLevel === 3 ? "hit-accent" : "hit-normal");
+        if (flashTimeout) clearTimeout(flashTimeout);
+        flashTimeout = setTimeout(() => {
+          el.chassis.classList.remove("hit-accent", "hit-normal");
+        }, 120);
+      }
+
+      function drawVisualizer() {
+        // Drain scheduled visual events synced to audio clock
+        if (state.isPlaying && audioCtx) {
+          const now = audioCtx.currentTime;
+          while (state.visualQueue.length > 0 && state.visualQueue[0].time <= now + 0.015) {
+            const ev = state.visualQueue.shift();
+            state.isSilentBar = ev.silent;
+
+            if (!ev.isSub) {
+              state.lastBeatTime = ev.time;
+              state.lastBeatDuration = ev.beatDur;
+              state.pendulumDir = (ev.beat % 2 === 0) ? 1 : -1;
+
+              const barStr = String(ev.bar + 1).padStart(2, "0");
+              el.displayBarBeat.textContent = ev.silent
+                ? `BAR ${barStr} · SILENT (${ev.beat + 1}/${state.beatsPerBar})`
+                : `BAR ${barStr} · BEAT ${ev.beat + 1}/${state.beatsPerBar}`;
+
+              if (ev.silent) {
+                el.powerJewel.classList.remove("active");
+                el.powerJewel.classList.add("silent");
+                el.statusLabel.textContent = "GAP";
+                el.statusLabel.classList.remove("text-red-400");
+                el.statusLabel.classList.add("text-amber-400");
+              } else {
+                el.powerJewel.classList.add("active");
+                el.powerJewel.classList.remove("silent");
+                el.statusLabel.textContent = "LIVE";
+                el.statusLabel.classList.add("text-red-400");
+                el.statusLabel.classList.remove("text-amber-400");
+              }
+
+              flashBeatPad(ev.beat, ev.accentLevel);
+
+              if (!ev.silent && ev.accentLevel > 0) {
+                state.vuLevel = ev.accentLevel === 3 ? 1.0 : (ev.accentLevel === 2 ? 0.72 : 0.35);
+                triggerChassisFlash(ev.accentLevel);
+              } else if (ev.silent) {
+                state.vuLevel = 0.2;
+              }
+            } else {
+              if (!ev.silent && ev.accentLevel > 0) {
+                state.subPulse = ev.isMidSub ? 0.65 : 0.45;
+                state.vuLevel = Math.max(state.vuLevel, state.subPulse * 0.75);
+              }
+            }
+
+            // Shift VU trail history
+            state.historyBars.shift();
+            state.historyBars.push(ev.silent ? 0.12 : (ev.isSub ? state.subPulse * 0.7 : state.vuLevel));
+          }
+        }
+
+        // Smooth decay
+        state.vuLevel *= 0.88;
+        state.subPulse *= 0.82;
+
+        const rect = el.canvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w <= 0 || h <= 0) {
+          requestAnimationFrame(drawVisualizer);
+          return;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background recessed glass
+        ctx.fillStyle = "#08090c";
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle horizontal scale markings
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        ctx.lineWidth = 1;
+        for (let y = 16; y < h; y += 20) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Draw segmented LED VU history bars across lower 60%
+        const barCount = state.historyBars.length;
+        const gap = 3;
+        const barW = (w - gap * (barCount + 1)) / barCount;
+        const maxBarH = h - 28;
+
+        for (let i = 0; i < barCount; i++) {
+          const val = state.historyBars[i];
+          const x = gap + i * (barW + gap);
+          const segments = 8;
+          const activeSegs = Math.round(val * segments);
+          const segH = (maxBarH / segments) - 1.5;
+
+          for (let s = 0; s < segments; s++) {
+            const sy = h - 8 - (s + 1) * (segH + 1.5);
+            if (s < activeSegs) {
+              if (s >= 6) ctx.fillStyle = "#ef4444";
+              else if (s >= 4) ctx.fillStyle = "#f59e0b";
+              else ctx.fillStyle = "#b91c1c";
+            } else {
+              ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+            }
+            ctx.fillRect(x, sy, barW, Math.max(1.5, segH));
+          }
+        }
+
+        // Draw top high-speed horizontal pendulum track
+        const trackY = 12;
+        const padX = 18;
+        const trackW = w - padX * 2;
+
+        ctx.strokeStyle = "#272c36";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(padX, trackY);
+        ctx.lineTo(padX + trackW, trackY);
+        ctx.stroke();
+
+        // Center notch
+        ctx.fillStyle = "#525a6a";
+        ctx.fillRect(w / 2 - 1, trackY - 5, 2, 10);
+
+        // Compute pendulum position smoothly between beats
+        let normX = 0.5;
+        if (state.isPlaying && audioCtx) {
+          const elapsed = audioCtx.currentTime - state.lastBeatTime;
+          const phase = Math.max(0, Math.min(1, elapsed / Math.max(0.05, state.lastBeatDuration)));
+          // Smooth sinusoidal swing between left (0) and right (1)
+          const eased = 0.5 - 0.5 * Math.cos(phase * Math.PI);
+          normX = state.pendulumDir === 1 ? eased : (1 - eased);
+        }
+
+        const headX = padX + normX * trackW;
+        const glowRadius = 8 + state.vuLevel * 10;
+
+        // Pendulum LED glow
+        const grad = ctx.createRadialGradient(headX, trackY, 1, headX, trackY, glowRadius);
+        if (state.isSilentBar) {
+          grad.addColorStop(0, "rgba(251, 191, 36, 0.95)");
+          grad.addColorStop(1, "rgba(245, 158, 11, 0)");
+        } else {
+          grad.addColorStop(0, "rgba(248, 113, 113, 1)");
+          grad.addColorStop(0.45, "rgba(220, 38, 38, 0.6)");
+          grad.addColorStop(1, "rgba(220, 38, 38, 0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(headX, trackY, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bright core LED
+        ctx.fillStyle = state.isSilentBar ? "#fef3c7" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(headX, trackY, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Overlay "SILENT BAR" tag when in gap mode
+        if (state.isPlaying && state.isSilentBar) {
+          ctx.fillStyle = "rgba(10, 12, 15, 0.72)";
+          ctx.fillRect(w / 2 - 58, h / 2 - 8, 116, 22);
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(w / 2 - 58, h / 2 - 8, 116, 22);
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("SILENT GROOVE", w / 2, h / 2 + 3);
+        }
+
+        requestAnimationFrame(drawVisualizer);
+      }
+
+      /* ============================================================
+         TAP TEMPO
+      ============================================================ */
+      function handleTapTempo() {
+        ensureAudio();
+        const now = performance.now();
+        if (state.tapTimes.length > 0 && now - state.tapTimes[state.tapTimes.length - 1] > 2000) {
+          state.tapTimes = [];
+        }
+        state.tapTimes.push(now);
+        if (state.tapTimes.length > 6) {
+          state.tapTimes.shift();
+        }
+
+        // Brief feedback click when stopped
+        if (!state.isPlaying && audioCtx) {
+          playClickSound(audioCtx.currentTime, 2, false, false);
+        }
+
+        if (state.tapTimes.length >= 2) {
+          let sum = 0;
+          for (let i = 1; i < state.tapTimes.length; i++) {
+            sum += state.tapTimes[i] - state.tapTimes[i - 1];
+          }
+          const avgMs = sum / (state.tapTimes.length - 1);
+          const bpm = Math.round(60000 / avgMs);
+          setBpm(bpm, true);
+          el.tapHint.textContent = `${bpm} BPM`;
+        } else {
+          el.tapHint.textContent = "Tap again...";
+        }
+      }
+
+      /* ============================================================
+         EVENT WIRING
+      ============================================================ */
+      el.btnPlayStop.addEventListener("click", togglePlay);
+      el.btnTap.addEventListener("click", handleTapTempo);
+
+      el.bpmSlider.addEventListener("input", (e) => {
+        setBpm(Number(e.target.value), true);
+      });
+
+      document.querySelectorAll("button[data-bpm-delta]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setBpm(state.bpm + Number(btn.dataset.bpmDelta), true);
+        });
+      });
+
+      el.btnFlash.addEventListener("click", () => {
+        state.visualFlash = !state.visualFlash;
+        el.btnFlash.classList.toggle("metal-btn-active", state.visualFlash);
+        el.flashDot.classList.toggle("bg-red-500", state.visualFlash);
+        el.flashDot.classList.toggle("bg-zinc-600", !state.visualFlash);
+      });
+
+      el.selectMeter.addEventListener("change", (e) => {
+        const [b, d] = e.target.value.split("/").map(Number);
+        setTimeSignature(b, d);
+      });
+
+      el.btnBeatsMinus.addEventListener("click", () => {
+        setTimeSignature(state.beatsPerBar - 1, state.denom);
+      });
+      el.btnBeatsPlus.addEventListener("click", () => {
+        setTimeSignature(state.beatsPerBar + 1, state.denom);
+      });
+
+      el.subdivGrid.querySelectorAll("button[data-subdiv]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setSubdivision(btn.dataset.subdiv);
+        });
+      });
+
+      el.selectSound.addEventListener("change", (e) => {
+        state.sound = e.target.value;
+      });
+
+      el.sliderMasterVol.addEventListener("input", (e) => {
+        const pct = Number(e.target.value);
+        state.masterVol = pct / 100;
+        el.valMasterVol.textContent = `${pct}%`;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.masterVol, audioCtx.currentTime, 0.015);
+        }
+      });
+
+      el.sliderSubVol.addEventListener("input", (e) => {
+        const pct = Number(e.target.value);
+        state.subVol = pct / 100;
+        el.valSubVol.textContent = `${pct}%`;
+      });
+
+      // Tabs
+      document.querySelectorAll("button[data-tab]").forEach(tabBtn => {
+        tabBtn.addEventListener("click", () => {
+          const target = tabBtn.dataset.tab;
+          document.querySelectorAll("button[data-tab]").forEach(b => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          ["presets", "speed", "gap", "tuner"].forEach(id => {
+            const panel = document.getElementById(`tab-${id}`);
+            if (panel) panel.classList.toggle("hidden", id !== target);
+          });
+        });
+      });
+
+      // Metal Presets
+      document.querySelectorAll("button[data-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          setBpm(p.bpm, true);
+          setTimeSignature(p.beats, p.denom, p.accents);
+          setSubdivision(p.subdiv);
+          state.sound = p.sound;
+          el.selectSound.value = p.sound;
+          document.querySelectorAll("button[data-preset]").forEach(b => b.classList.remove("metal-btn-active"));
+          btn.classList.add("metal-btn-active");
+        });
+      });
+
+      // Speed Trainer Controls
+      function syncTrainerInputs() {
+        state.rampStart = Math.max(40, Math.min(295, Number(el.inputRampStart.value) || 110));
+        state.rampTarget = Math.max(state.rampStart + 1, Math.min(300, Number(el.inputRampTarget.value) || 180));
+        state.rampStep = Math.max(1, Math.min(30, Number(el.inputRampStep.value) || 5));
+        state.rampBars = Math.max(1, Math.min(32, Number(el.inputRampBars.value) || 4));
+        updateTrainerHud();
+      }
+      [el.inputRampStart, el.inputRampTarget, el.inputRampStep, el.inputRampBars].forEach(inp => {
+        inp.addEventListener("change", syncTrainerInputs);
+      });
+
+      el.btnToggleTrainer.addEventListener("click", () => {
+        syncTrainerInputs();
+        state.trainerEnabled = !state.trainerEnabled;
+        if (state.trainerEnabled) {
+          state.barsSinceRamp = 0;
+          setBpm(state.rampStart, true);
+        }
+        updateTrainerHud();
+      });
+
+      el.btnResetTrainer.addEventListener("click", () => {
+        syncTrainerInputs();
+        state.barsSinceRamp = 0;
+        setBpm(state.rampStart, true);
+        updateTrainerHud();
+      });
+
+      // Gap Trainer Controls
+      function syncGapInputs() {
+        state.gapOn = Math.max(1, Math.min(16, Number(el.inputGapOn.value) || 3));
+        state.gapOff = Math.max(1, Math.min(8, Number(el.inputGapOff.value) || 1));
+        updateGapUI();
+      }
+      el.inputGapOn.addEventListener("change", syncGapInputs);
+      el.inputGapOff.addEventListener("change", syncGapInputs);
+
+      el.btnToggleGap.addEventListener("click", () => {
+        syncGapInputs();
+        state.gapEnabled = !state.gapEnabled;
+        updateGapUI();
+      });
+
+      // Tuner Controls
+      el.selectTuning.addEventListener("change", () => {
+        stopDrone();
+        renderTunerStrings();
+      });
+      el.btnStopDrone.addEventListener("click", stopDrone);
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === "ArrowUp") {
+          e.preventDefault();
+          setBpm(state.bpm + (e.shiftKey ? 5 : 1), true);
+        } else if (e.code === "ArrowDown") {
+          e.preventDefault();
+          setBpm(state.bpm - (e.shiftKey ? 5 : 1), true);
+        } else if (e.key === "t" || e.key === "T") {
+          e.preventDefault();
+          handleTapTempo();
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("themechange", () => {
+        resizeCanvas();
+      });
+
+      /* ============================================================
+         INIT
+      ============================================================ */
+      setBpm(state.bpm);
+      setTimeSignature(4, 4, [3, 2, 2, 2]);
+      setSubdivision("sixteenth");
+      updateTrainerHud();
+      updateGapUI();
+      renderTunerStrings();
+      resizeCanvas();
+      requestAnimationFrame(drawVisualizer);
+    })();
+  </script>
+</body>
+</html>

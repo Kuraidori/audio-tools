@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio Tools — Web Audio Studio Rack</title>
+  <meta name="description" content="Collection of self-contained Web Audio API instruments and rhythm tools: Godflesh-inspired Drum Machine, Heavy Metal Guitar Metronome, and Aphex Twin Alberto Balsalm Synth." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #0b0c0e;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.55) 1px, transparent 0);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+      color: #e5e7eb;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .rack-frame {
+      background: linear-gradient(180deg, #1b1e24 0%, #12141a 50%, #0e1014 100%);
+      border: 1px solid #2e333d;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .brushed {
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #232730 0%, #171a20 100%);
+      border-bottom: 1px solid #2d323c;
+    }
+    .rack-screw {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7b8494, #2b303a 65%, #121418 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .rack-screw::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.5px;
+      background: #0d0f12;
+      transform: translateY(-50%) rotate(-28deg);
+    }
+    .unit-card {
+      background: linear-gradient(180deg, #181b22 0%, #111318 100%);
+      border: 1px solid #2d323d;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .unit-card:hover {
+      transform: translateY(-2px);
+      border-color: #525a6a;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+    .unit-card-metal:hover { border-color: #dc2626; }
+    .unit-card-afx:hover { border-color: #d99b32; }
+  </style>
+</head>
+<body class="p-4 sm:p-8 flex items-center justify-center">
+  <main class="rack-frame w-full max-w-3xl rounded-xl overflow-hidden">
+    <header class="brushed px-5 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="rack-screw" aria-hidden="true"></span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-widest uppercase text-zinc-100 leading-none">
+            AUDIO TOOLS <span class="text-red-500">//</span> STUDIO RACK
+          </h1>
+          <p class="text-xs font-mono text-zinc-400 uppercase tracking-wider mt-1">
+            Zero-Dependency Web Audio Instruments &amp; Rhythm Units
+          </p>
+        </div>
+      </div>
+      <span class="rack-screw" aria-hidden="true"></span>
+    </header>
+
+    <section class="p-5 space-y-4">
+      <div class="grid grid-cols-1 gap-3.5">
+
+        <!-- Unit 1: Drum Machine -->
+        <a href="./drum-machine/" class="unit-card unit-card-metal block rounded-lg p-4 group">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]"></span>
+              <h2 class="text-sm sm:text-base font-black tracking-wider uppercase text-zinc-100 group-hover:text-red-400 transition-colors">
+                DRUM MACHINE HR-89
+              </h2>
+            </div>
+            <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-red-950/80 border border-red-800/80 text-red-300">
+              Godflesh Industrial
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-2">
+            6-voice 12-bit industrial drum machine with A/B 16-step sequencer, gated warehouse reverb routed into overdrive, global kit pitch-down (-12 st), 8 presets, 6-channel mixer, and playable pads.
+          </p>
+        </a>
+
+        <!-- Unit 2: Heavy Metal Metronome -->
+        <a href="./metal-metronome/" class="unit-card unit-card-metal block rounded-lg p-4 group">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]"></span>
+              <h2 class="text-sm sm:text-base font-black tracking-wider uppercase text-zinc-100 group-hover:text-red-400 transition-colors">
+                IRON PULSE MK-IV
+              </h2>
+            </div>
+            <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-amber-400">
+              Heavy Metal Metronome
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-2">
+            40–300 BPM precision guitar metronome with double-kick trigger &amp; metal click kits, gallop &amp; sextuplet subdivisions, odd-meter beat accents, progressive shred speed trainer, gap groove trainer, and metal tuning drones.
+          </p>
+        </a>
+
+        <!-- Unit 3: Alberto Balsalm Synth -->
+        <a href="./alberto-synth/" class="unit-card unit-card-afx block rounded-lg p-4 group">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(240,181,72,0.85)]"></span>
+              <h2 class="text-sm sm:text-base font-black tracking-wider uppercase text-stone-100 group-hover:text-amber-300 transition-colors">
+                BALSALM AFX-95
+              </h2>
+            </div>
+            <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-amber-950/70 border border-amber-700/70 text-amber-300">
+              Aphex Twin Synth
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-2">
+            1995 Warp-era lo-fi analog polysynth inspired by Alberto Balsalm—cassette wow &amp; flutter, Juno chorus, tape echo, 90s hall reverb, nostalgic chord pads, 2-octave keyboard, and synthesized metal chair-scrape percussion.
+          </p>
+        </a>
+
+      </div>
+    </section>
+
+    <footer class="px-5 py-3 bg-zinc-950/90 border-t border-zinc-800/90 flex items-center justify-between text-xs font-mono text-zinc-500">
+      <span>100% BROWSER WEB AUDIO API · NO SAMPLES REQUIRED</span>
+      <span class="rack-screw" aria-hidden="true"></span>
+    </footer>
+  </main>
+</body>
+</html>
