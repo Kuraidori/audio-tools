@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADIX MALORUM — Gorgoroth Fretboard &amp; Tab Trainer</title>
+  <meta name="description" content="Precision C# Standard black metal fretboard and tablature trainer for Gorgoroth's Radix Malorum with cabinet-simulated high-gain Web Audio guitar, blast-beat backing, Wait Mode, A-B looping, and C# Phrygian/tritone scale mapping." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #090a0c;
+      color: #e7e5e0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    .obsidian-bg {
+      background-color: #090a0c;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.6) 1px, transparent 0);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+    }
+
+    .amp-chassis {
+      background: linear-gradient(180deg, #17191f 0%, #111318 48%, #0d0e12 100%);
+      border: 1px solid #2b303a;
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .brushed-bar {
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #21242d 0%, #15171d 100%);
+      border-bottom: 1px solid #2b303a;
+    }
+
+    .rack-panel {
+      background: linear-gradient(180deg, #15171d 0%, #101217 100%);
+      border: 1px solid #262b35;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .rack-screw {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7c8594, #282d36 65%, #101216 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+    }
+
+    .metal-btn {
+      background: linear-gradient(180deg, #272b35 0%, #1a1d24 100%);
+      border: 1px solid #39404f;
+      color: #e5e7eb;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .metal-btn:hover {
+      background: linear-gradient(180deg, #313643 0%, #222630 100%);
+      border-color: #525b6e;
+    }
+    .metal-btn:active {
+      transform: translateY(1px);
+    }
+
+    .metal-btn-red {
+      background: linear-gradient(180deg, #52181c 0%, #2f0d10 100%);
+      border-color: #c81e1e;
+      color: #fef2f2;
+      box-shadow: inset 0 1px 0 rgba(248, 113, 113, 0.25), 0 0 10px rgba(220, 38, 38, 0.22);
+    }
+    .metal-btn-red:hover {
+      background: linear-gradient(180deg, #641e23 0%, #3a1014 100%);
+      border-color: #ef4444;
+    }
+
+    .metal-btn-amber {
+      background: linear-gradient(180deg, #4f340e 0%, #2c1d08 100%);
+      border-color: #d97706;
+      color: #fef3c7;
+      box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.25);
+    }
+
+    .stomp-play {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 58%, #7f1d1d 100%);
+      border: 1px solid #ef4444;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.07s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .stomp-play:hover { filter: brightness(1.08); }
+    .stomp-play:active { transform: translateY(1px); }
+    .stomp-play.is-playing {
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    input[type="range"].amp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #0a0b0e;
+      border-radius: 4px;
+      border: 1px solid #2d323d;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+      outline: none;
+    }
+    input[type="range"].amp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 19px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d4d4d8 0%, #71717a 50%, #3f3f46 100%);
+      border: 1px solid #090a0c;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+    }
+    input[type="range"].amp-slider::-moz-range-thumb {
+      width: 17px;
+      height: 19px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #d4d4d8 0%, #71717a 50%, #3f3f46 100%);
+      border: 1px solid #090a0c;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+    }
+
+    /* Synchronized Tablature Grid (zero-jank class toggling) */
+    .tab-col {
+      min-width: 44px;
+      cursor: pointer;
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background-color 0.06s ease;
+    }
+    .tab-col:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    .tab-col.tab-bar-start {
+      border-left: 2px solid #4b5563;
+    }
+    .tab-col.tab-out-loop {
+      opacity: 0.34;
+    }
+    .tab-col.tab-loop-a {
+      box-shadow: inset 3px 0 0 #10b981;
+    }
+    .tab-col.tab-loop-b {
+      box-shadow: inset -3px 0 0 #ef4444;
+    }
+    .tab-col.tab-active {
+      background-color: rgba(220, 38, 38, 0.26);
+      box-shadow: inset 0 0 0 1px #ef4444;
+    }
+    .tab-col.tab-active .tab-fret-pill {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #fca5a5;
+    }
+
+    .tab-fret-pill {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background-color: #161922;
+      border: 1px solid #374151;
+      color: #f3f4f6;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .finger-chip {
+      background: #14171e;
+      border: 1px solid #2b313e;
+      color: #9ca3af;
+      transition: all 0.08s ease;
+    }
+    .finger-chip.active {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+    }
+
+    .font-mono-tab {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0c0d11; }
+    ::-webkit-scrollbar-thumb { background: #2f3542; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+  </style>
+</head>
+<body class="obsidian-bg min-h-screen p-2 sm:p-3 flex justify-center items-start">
+
+  <main class="amp-chassis w-full max-w-5xl rounded-lg overflow-hidden">
+
+    <!-- TOP FACEPLATE HEADER -->
+    <header class="brushed-bar px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="rack-screw" aria-hidden="true"></span>
+        <svg class="w-5 h-5 text-red-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L9.2 9.2 2 12l7.2 2.8L12 22l2.8-7.2L22 12l-7.2-2.8L12 2z" />
+        </svg>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-sm sm:text-base font-black tracking-widest uppercase text-zinc-100 leading-none">
+              GORGOROTH — <span class="text-red-500">RADIX MALORUM</span>
+            </h1>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-red-950/90 border border-red-800 text-red-300 font-bold">
+              C# STD · 210 BPM
+            </span>
+          </div>
+          <p class="text-xs text-zinc-400 mt-0.5 truncate">
+            Instinctus Bestialis (2015) · C# F# B E G# C# · Fretboard &amp; Synchronized Tab Trainer
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Audio Test & C# Tuner Pop-bar Toggle -->
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button id="btn-test-chord" type="button" class="metal-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase text-amber-300" title="Audition C#5 power chord">
+          Test C#5
+        </button>
+        <button id="btn-tuner-toggle" type="button" class="metal-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase" title="Open C# Standard string tuning bar">
+          C# Tuner
+        </button>
+        <span class="rack-screw hidden sm:inline-block ml-1" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <!-- COLLAPSIBLE C# STANDARD TUNER STRIP -->
+    <div id="tuner-drawer" class="hidden px-3.5 py-2.5 bg-zinc-950 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-mono uppercase text-zinc-400 font-bold">C# Standard Strings (Click to ring):</span>
+      </div>
+      <div id="tuner-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
+
+    <div class="p-3 space-y-3">
+
+      <!-- ROW 1: TRANSPORT, TONE & SPEED DECK -->
+      <section aria-label="Transport, speed, and tone controls" class="rack-panel rounded-md p-3 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Playback Transport -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-play" type="button" class="stomp-play px-4 py-2 rounded font-black uppercase tracking-wider text-xs sm:text-sm flex items-center gap-1.5">
+              <svg id="icon-play" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="label-play">Play</span>
+            </button>
+            <button id="btn-stop" type="button" title="Stop &amp; Reset" class="metal-btn px-2.5 py-2 rounded text-xs font-mono font-bold uppercase">Stop</button>
+            <button id="btn-step-back" type="button" title="Previous Step (Left Arrow)" class="metal-btn px-2.5 py-2 rounded text-xs font-mono font-bold">←</button>
+            <button id="btn-step-fwd" type="button" title="Next Step (Right Arrow)" class="metal-btn px-2.5 py-2 rounded text-xs font-mono font-bold">→</button>
+          </div>
+
+          <!-- Practice Modes -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-backing" type="button" class="metal-btn metal-btn-red px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase" title="Toggle blast-beat drums &amp; C# bass">
+              Drums/Bass: ON
+            </button>
+            <button id="btn-click" type="button" class="metal-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase" title="Toggle metronome click">
+              Click: OFF
+            </button>
+            <button id="btn-wait" type="button" class="metal-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase" title="Wait Mode: pauses until you click the highlighted fret on the neck (Key: W)">
+              Wait: OFF
+            </button>
+            <button id="btn-loop" type="button" class="metal-btn metal-btn-amber px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase" title="Loop current section or A-B range">
+              Loop: ON
+            </button>
+            <button id="btn-ramp" type="button" class="metal-btn px-2.5 py-1.5 rounded text-xs font-mono font-bold uppercase" title="Auto-increase speed +5% every 2 loops up to 100%">
+              Ramp: OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- Tone Selector + Speed & Volume Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-zinc-800/90 items-center">
+          <div class="md:col-span-4 flex items-center gap-1.5">
+            <span class="text-xs font-mono uppercase text-zinc-400 mr-1">Tone:</span>
+            <button type="button" data-tone="frost" class="tone-btn metal-btn metal-btn-red flex-1 py-1.5 px-2 rounded text-xs font-mono font-bold uppercase">Frost</button>
+            <button type="button" data-tone="crunch" class="tone-btn metal-btn flex-1 py-1.5 px-2 rounded text-xs font-mono font-bold uppercase">Crunch</button>
+            <button type="button" data-tone="clean" class="tone-btn metal-btn flex-1 py-1.5 px-2 rounded text-xs font-mono font-bold uppercase">Clean</button>
+          </div>
+
+          <div class="md:col-span-5 space-y-1.5">
+            <div class="flex justify-between text-xs font-mono">
+              <label for="slider-speed" class="text-zinc-400 uppercase">Practice Speed</label>
+              <span id="label-speed" class="text-amber-300 font-bold">100% (210 BPM)</span>
+            </div>
+            <input id="slider-speed" type="range" min="40" max="120" step="5" value="100" class="amp-slider" />
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" data-spd="50" class="spd-btn metal-btn py-0.5 rounded text-xs font-mono">50%</button>
+              <button type="button" data-spd="75" class="spd-btn metal-btn py-0.5 rounded text-xs font-mono">75%</button>
+              <button type="button" data-spd="90" class="spd-btn metal-btn py-0.5 rounded text-xs font-mono">90%</button>
+              <button type="button" data-spd="100" class="spd-btn metal-btn metal-btn-amber py-0.5 rounded text-xs font-mono">100%</button>
+            </div>
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <div class="flex justify-between text-xs font-mono">
+              <label for="slider-vol" class="text-zinc-400 uppercase">Master Vol</label>
+              <span id="label-vol" class="text-zinc-200 font-bold">85%</span>
+            </div>
+            <input id="slider-vol" type="range" min="0" max="100" value="85" class="amp-slider" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 2: SONG SECTIONS & FRETBOARD VIEW CONTROLS (SINGLE CLEAN ROW, NO DUPLICATES) -->
+      <section aria-label="Song section and fretboard perspective" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Song Sections -->
+        <div class="lg:col-span-8 rack-panel rounded-md p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-300">Song Section</h2>
+            <span id="label-section-tip" class="text-xs font-mono text-zinc-400 truncate">Full arrangement · Opening Tremolo → Blast Verse → Chorus → Solo</span>
+          </div>
+          <div id="section-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            <button type="button" data-sec="full_song" class="sec-btn metal-btn metal-btn-red py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">Full Track</div>
+              <div class="text-xs text-zinc-300 font-mono">All 4 Parts</div>
+            </button>
+            <button type="button" data-sec="intro" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">1. Opening</div>
+              <div class="text-xs text-zinc-400 font-mono">C#m Tremolo</div>
+            </button>
+            <button type="button" data-sec="verse" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">2. Blast Verse</div>
+              <div class="text-xs text-zinc-400 font-mono">210 BPM Climb</div>
+            </button>
+            <button type="button" data-sec="chorus" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">3. Chorus</div>
+              <div class="text-xs text-zinc-400 font-mono">G#m C#m Am Em</div>
+            </button>
+            <button type="button" data-sec="solo" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">4. Lead Solo</div>
+              <div class="text-xs text-zinc-400 font-mono">Frets 9–15</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fretboard View & Orientation -->
+        <div class="lg:col-span-4 rack-panel rounded-md p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-300">Neck View</h2>
+            <button id="btn-flip-neck" type="button" class="metal-btn px-2 py-0.5 rounded text-xs font-mono text-amber-300" title="Switch between High c# at top (matches Tab) and Low C# at top (looking down at your guitar)">
+              High c# Top (Tab)
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-view="neck" class="view-btn metal-btn metal-btn-amber py-2 px-1.5 rounded text-xs font-bold text-center">Ebony Neck</button>
+            <button type="button" data-view="scale" class="view-btn metal-btn py-2 px-1.5 rounded text-xs font-bold text-center">Scale Map</button>
+            <button type="button" data-view="split" class="view-btn metal-btn py-2 px-1.5 rounded text-xs font-bold text-center">Split Dual</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 3: LIVE ACTIVE NOTE & FRETTING HAND INSPECTOR -->
+      <section aria-label="Active note and fretting hand inspector" class="rack-panel rounded-md px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+          <div>
+            <span class="text-zinc-400 uppercase mr-1">Note:</span>
+            <span id="insp-note" class="px-2 py-0.5 rounded bg-red-950/90 border border-red-700 text-red-200 font-bold">C#2 (C#:0)</span>
+          </div>
+          <div>
+            <span class="text-zinc-400 uppercase mr-1">Scale:</span>
+            <span id="insp-interval" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-amber-300 font-bold">1 (Root C#)</span>
+          </div>
+          <div>
+            <span class="text-zinc-400 uppercase mr-1">Tech:</span>
+            <span id="insp-tech" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-200">Tremolo Pick</span>
+          </div>
+        </div>
+
+        <!-- Fretting Hand Finger Guide -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+          <span class="text-zinc-400 uppercase mr-0.5">Fingers:</span>
+          <span id="finger-0" class="finger-chip px-2 py-0.5 rounded">0 Open</span>
+          <span id="finger-1" class="finger-chip px-2 py-0.5 rounded">1 Index</span>
+          <span id="finger-2" class="finger-chip px-2 py-0.5 rounded">2 Mid</span>
+          <span id="finger-3" class="finger-chip px-2 py-0.5 rounded">3 Ring</span>
+          <span id="finger-4" class="finger-chip px-2 py-0.5 rounded">4 Pinky</span>
+        </div>
+      </section>
+
+      <!-- ROW 4: FRETBOARD VIEWPORT (EBONY NECK + C# PHRYGIAN/TRITONE SCALE MAP) -->
+      <section aria-label="Interactive guitar fretboard" class="rack-panel rounded-md p-3 space-y-3">
+        <!-- Primary Ebony Fretboard -->
+        <div id="wrap-neck" class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold uppercase tracking-wider text-zinc-200">
+              Interactive Ebony Fretboard <span class="text-zinc-400 font-normal">(Click any fret to hear or satisfy Wait Mode)</span>
+            </span>
+            <div class="flex items-center gap-3 font-mono text-zinc-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Active (Finger #)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border border-amber-400 bg-amber-400/20 inline-block"></span> Next Preview</span>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto rounded border border-zinc-800 bg-zinc-950">
+            <canvas id="neck-canvas" class="w-full min-w-[540px] h-[230px] sm:h-[260px] block cursor-pointer"></canvas>
+          </div>
+        </div>
+
+        <!-- C# Minor / Phrygian / b5 Scale Map -->
+        <div id="wrap-scale" class="hidden space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold uppercase tracking-wider text-amber-300">
+              C# Minor / Phrygian / Tritone Scale Map (Frets 0–15)
+            </span>
+            <div class="flex flex-wrap items-center gap-3 font-mono text-zinc-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> 1 Root C#</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> b5 Tritone G</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> b2 Phrygian D</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-zinc-500 inline-block"></span> Scale Tone</span>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto rounded border border-zinc-800 bg-zinc-950">
+            <canvas id="scale-canvas" class="w-full min-w-[540px] h-[210px] sm:h-[230px] block cursor-pointer"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 5: ZERO-JANK SYNCHRONIZED TABLATURE & A-B LOOP -->
+      <section aria-label="Synchronized guitar tablature" class="rack-panel rounded-md p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-200">Synchronized Tablature</h2>
+            <span id="badge-step" class="text-xs font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-amber-300 font-bold">
+              Step 1 / 52
+            </span>
+            <span id="badge-wait" class="hidden text-xs font-mono px-2 py-0.5 rounded bg-red-950 border border-red-600 text-red-200 font-bold">
+              WAIT: Click highlighted fret or press →
+            </span>
+          </div>
+
+          <!-- A-B Practice Loop -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+            <span class="text-zinc-400">A–B:</span>
+            <button id="btn-set-a" type="button" class="metal-btn px-2 py-1 rounded text-emerald-300">Set A (<span id="lbl-a">1</span>)</button>
+            <button id="btn-set-b" type="button" class="metal-btn px-2 py-1 rounded text-red-300">Set B (<span id="lbl-b">52</span>)</button>
+            <button id="btn-reset-ab" type="button" class="metal-btn px-2 py-1 rounded">Full</button>
+          </div>
+        </div>
+
+        <input id="tab-scrubber" type="range" min="0" max="51" value="0" class="amp-slider" aria-label="Tab position scrubber" />
+
+        <div id="tab-scroll" class="overflow-x-auto rounded border border-zinc-800 bg-zinc-950 p-2 select-none">
+          <div id="tab-grid" class="min-w-max font-mono-tab text-xs"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- STATUS FOOTER -->
+    <footer class="px-3.5 py-2 bg-zinc-950 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+      <span>KEYS: <strong class="text-zinc-200">SPACE</strong> Play/Pause · <strong class="text-zinc-200">←/→</strong> Step · <strong class="text-zinc-200">W</strong> Wait Mode · <strong class="text-zinc-200">L</strong> Loop</span>
+      <span id="status-toast" class="text-amber-300">Ready — C# Standard (C# F# B E G# C#)</span>
+    </footer>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================
+         1. TUNING, SCALE & TRANSCRIPTION DATA (C# STANDARD, 210 BPM)
+         String indices: 0=High c#(61), 1=G#(56), 2=E(52), 3=B(47), 4=F#(42), 5=Low C#(37)
+      ============================================================ */
+      const STRING_MIDI = [61, 56, 52, 47, 42, 37];
+      const STRING_NAMES = ["c#", "G#", "E", "B", "F#", "C#"];
+      const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+      const CSHARP_INTERVALS = {
+        0:  { deg: "1",  label: "1 (Root C#)",        type: "root" },
+        1:  { deg: "b2", label: "b2 (Phrygian D)",    type: "phrygian" },
+        2:  { deg: "2",  label: "2 (Maj 2nd D#)",     type: "passing" },
+        3:  { deg: "b3", label: "b3 (Min 3rd E)",     type: "scale" },
+        4:  { deg: "3",  label: "3 (Phryg Dom F)",    type: "phrygian" },
+        5:  { deg: "4",  label: "4 (Perf 4th F#)",    type: "scale" },
+        6:  { deg: "b5", label: "b5 (Tritone G)",     type: "tritone" },
+        7:  { deg: "5",  label: "5 (Perf 5th G#)",    type: "scale" },
+        8:  { deg: "b6", label: "b6 (Min 6th A)",     type: "scale" },
+        10: { deg: "b7", label: "b7 (Min 7th B)",     type: "scale" }
+      };
+
+      function midiToName(midi, withOct = true) {
+        const pc = ((midi % 12) + 12) % 12;
+        const oct = Math.floor(midi / 12) - 1;
+        return withOct ? `${NOTE_NAMES[pc]}${oct}` : NOTE_NAMES[pc];
+      }
+
+      function getInterval(midi) {
+        const semi = (((midi - 1) % 12) + 12) % 12;
+        return CSHARP_INTERVALS[semi] || { deg: "", label: `${midiToName(midi, false)} (Chromatic)`, type: "other" };
+      }
+
+      // Section 1: Opening Clipped C#m Tremolo Riff + Sharp Power Chord Stops (Anatomically accurate fingerings!)
+      const OPENING_STEPS = [
+        // Bar 1: C#2 pedal tremolo into G#2 -> A2 -> G#2 -> E2 -> F#2
+        { barStart: true, dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0", tech: "Tremolo C#2" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0", tech: "Tremolo C#2" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2 (5)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2 (5)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 3, finger: 2, label: "3", tech: "Tremolo A2 (b6)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 3, finger: 2, label: "3", tech: "Tremolo E2 (b3)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 5, finger: 4, label: "5", tech: "Tremolo F#2 (4)" }] },
+        // Bar 2: Sharp clipped staccato power chords (G#5 -> A5 -> G#5 -> Phrygian D5)
+        { barStart: true, dur: 0.50, groove: "accent", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Staccato G#5" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "Staccato G#5" }] },
+        { dur: 0.50, groove: "accent", bass: 45, notes: [{ s: 5, fret: 8, finger: 1, label: "8", tech: "Staccato A5" }, { s: 4, fret: 10, finger: 3, label: "10", tech: "Staccato A5" }] },
+        { dur: 0.50, groove: "accent", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Staccato G#5" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "Staccato G#5" }] },
+        { dur: 0.50, groove: "accent", bass: 38, notes: [{ s: 5, fret: 1, finger: 1, label: "1", tech: "Phrygian D5 (b2)" }, { s: 4, fret: 3, finger: 3, label: "3", tech: "Phrygian D5 (b2)" }] },
+        // Bar 3: High F#-string tremolo answer (C#3 -> D3 -> E3 -> D3 -> C#3 -> B2 -> G#2)
+        { barStart: true, dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Tremolo C#3" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Tremolo C#3" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 8, finger: 2, label: "8", tech: "Tremolo D3 (b2)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 10, finger: 4, label: "10", tech: "Tremolo E3 (b3)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 8, finger: 2, label: "8", tech: "Tremolo D3 (b2)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Tremolo C#3" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 5, finger: 1, label: "5", tech: "Slide B2 (b7)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2 (5)" }] },
+        // Bar 4: Tritone descent G5 -> F#5 -> C#5 Ring
+        { barStart: true, dur: 0.50, groove: "accent", bass: 43, notes: [{ s: 5, fret: 6, finger: 1, label: "6", tech: "Tritone G5 (b5)" }, { s: 4, fret: 8, finger: 3, label: "8", tech: "Tritone G5 (b5)" }] },
+        { dur: 0.50, groove: "accent", bass: 42, notes: [{ s: 5, fret: 5, finger: 1, label: "5", tech: "F#5 (4)" }, { s: 4, fret: 7, finger: 3, label: "7", tech: "F#5 (4)" }] },
+        { dur: 1.00, groove: "accent", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0~", tech: "C#5 Ring" }, { s: 4, fret: 2, finger: 1, label: "2", tech: "C#5 Ring" }] }
+      ];
+
+      // Section 2: 210 BPM Blast-Beat Verse
+      const VERSE_STEPS = [
+        { barStart: true, dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Blast G#2" }] },
+        { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Blast G#2" }] },
+        { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 8, finger: 2, label: "8", tech: "Blast A2 (b6)" }] },
+        { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 10, finger: 4, label: "10", tech: "Blast B2 (b7)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Blast C#3 (1)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Blast C#3 (1)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 9, finger: 3, label: "9", tech: "Blast D#3 (2)" }] },
+        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 10, finger: 4, label: "10", tech: "Blast E3 (b3)" }] },
+        { barStart: true, dur: 0.50, groove: "blast", bass: 45, notes: [{ s: 5, fret: 8, finger: 1, label: "8", tech: "A5 Dyad" }, { s: 4, fret: 10, finger: 3, label: "10", tech: "A5 Dyad" }] },
+        { dur: 0.50, groove: "blast", bass: 40, notes: [{ s: 5, fret: 3, finger: 1, label: "3", tech: "E5 Dyad" }, { s: 4, fret: 5, finger: 3, label: "5", tech: "E5 Dyad" }] },
+        { dur: 0.50, groove: "blast", bass: 38, notes: [{ s: 5, fret: 1, finger: 1, label: "1", tech: "D5 Phrygian" }, { s: 4, fret: 3, finger: 3, label: "3", tech: "D5 Phrygian" }] },
+        { dur: 0.50, groove: "accent", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0", tech: "C#5 Root" }, { s: 4, fret: 2, finger: 1, label: "2", tech: "C#5 Root" }] }
+      ];
+
+      // Section 3: Anthemic Black Metal Chorus (Full minor barres over half-time drums)
+      const CHORUS_STEPS = [
+        { barStart: true, dur: 1.00, groove: "half", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "G#m Barre" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "G#m Barre" }, { s: 3, fret: 9, finger: 4, label: "9", tech: "G#m Barre" }, { s: 2, fret: 7, finger: 1, label: "7", tech: "G#m Barre" }] },
+        { dur: 1.00, groove: "half", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "C#m Barre" }, { s: 3, fret: 9, finger: 3, label: "9", tech: "C#m Barre" }, { s: 2, fret: 9, finger: 4, label: "9", tech: "C#m Barre" }, { s: 1, fret: 8, finger: 2, label: "8", tech: "C#m Barre" }] },
+        { barStart: true, dur: 1.00, groove: "half", bass: 45, notes: [{ s: 5, fret: 8, finger: 1, label: "8", tech: "Am Barre" }, { s: 4, fret: 10, finger: 3, label: "10", tech: "Am Barre" }, { s: 3, fret: 10, finger: 4, label: "10", tech: "Am Barre" }, { s: 2, fret: 8, finger: 1, label: "8", tech: "Am Barre" }] },
+        { dur: 1.00, groove: "half", bass: 40, notes: [{ s: 5, fret: 3, finger: 1, label: "3", tech: "Em Barre" }, { s: 4, fret: 5, finger: 3, label: "5", tech: "Em Barre" }, { s: 3, fret: 5, finger: 4, label: "5", tech: "Em Barre" }, { s: 2, fret: 3, finger: 1, label: "3", tech: "Em Barre" }] },
+        { barStart: true, dur: 1.00, groove: "half", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "G#5 Ring" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "G#5 Ring" }, { s: 3, fret: 9, finger: 4, label: "9", tech: "G#5 Ring" }] },
+        { dur: 1.00, groove: "accent", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0~", tech: "C#5 Sustain" }, { s: 4, fret: 2, finger: 1, label: "2", tech: "C#5 Sustain" }, { s: 3, fret: 2, finger: 2, label: "2", tech: "C#5 Sustain" }] }
+      ];
+
+      // Section 4: High-Register Melodic Solo (C# Minor / Phrygian Dominant)
+      const SOLO_STEPS = [
+        { barStart: true, dur: 0.50, groove: "half", bass: 37, notes: [{ s: 2, fret: 9, finger: 1, label: "9", tech: "C#4 Lead" }] },
+        { dur: 0.25, groove: "half", bass: 37, notes: [{ s: 1, fret: 9, finger: 1, label: "9", tech: "F4 (Phryg Dom 3)" }] },
+        { dur: 0.25, groove: "half", bass: 37, notes: [{ s: 1, fret: 10, finger: 2, label: "10", tech: "F#4 (4)" }] },
+        { dur: 0.50, groove: "half", bass: 44, notes: [{ s: 1, fret: 12, finger: 4, label: "12~", tech: "G#4 Vibrato" }] },
+        { barStart: true, dur: 0.50, groove: "half", bass: 45, notes: [{ s: 1, fret: 13, finger: 3, targetFret: 15, label: "13b15", tech: "Bend A4 → B4" }] },
+        { dur: 0.25, groove: "half", bass: 45, notes: [{ s: 1, fret: 13, finger: 3, label: "13", tech: "A4 (b6)" }] },
+        { dur: 0.25, groove: "half", bass: 45, notes: [{ s: 1, fret: 12, finger: 2, label: "12", tech: "G#4 (5)" }] },
+        { dur: 0.50, groove: "half", bass: 40, notes: [{ s: 1, fret: 10, finger: 1, label: "10", tech: "F#4 (4)" }] },
+        { barStart: true, dur: 0.50, groove: "half", bass: 40, notes: [{ s: 2, fret: 12, finger: 4, label: "12", tech: "E4 (b3)" }] },
+        { dur: 0.50, groove: "half", bass: 38, notes: [{ s: 2, fret: 10, finger: 2, label: "10", tech: "D4 (Phrygian b2)" }] },
+        { dur: 1.00, groove: "accent", bass: 37, notes: [{ s: 2, fret: 9, finger: 1, label: "9~", tech: "C#4 Final Vibrato" }, { s: 5, fret: 0, finger: 0, label: "0~", tech: "C#2 Root" }] }
+      ];
+
+      const SECTIONS = {
+        full_song: {
+          title: "Full Track",
+          tip: "Full arrangement · Opening Tremolo → Blast Verse → Anthemic Chorus → Solo",
+          steps: [
+            ...OPENING_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "1. OPENING" : "" })),
+            ...VERSE_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "2. BLAST VERSE" : "" })),
+            ...CHORUS_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "3. CHORUS" : "" })),
+            ...SOLO_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "4. LEAD SOLO" : "" }))
+          ]
+        },
+        intro: {
+          title: "1. Opening Riff",
+          tip: "Clipped C#m tremolo (0-2-3-2) into staccato G#5 → A5 → G#5 → Phrygian D5 stops",
+          steps: OPENING_STEPS
+        },
+        verse: {
+          title: "2. Blast Verse",
+          tip: "210 BPM blast-beat tremolo climb G#m → C#m resolving through A5 → E5 → D5 → C#5",
+          steps: VERSE_STEPS
+        },
+        chorus: {
+          title: "3. Anthemic Chorus",
+          tip: "Broad ringing minor barre voicings (G#m → C#m → Am → Em) over heavy half-time drums",
+          steps: CHORUS_STEPS
+        },
+        solo: {
+          title: "4. Lead Solo",
+          tip: "High-register C# Minor / Phrygian Dominant phrasing (frets 9–15) with full-step bend 13b15",
+          steps: SOLO_STEPS
+        }
+      };
+
+      const BASE_BPM = 210;
+
+      /* ============================================================
+         2. STATE
+      ============================================================ */
+      const state = {
+        sectionId: "full_song",
+        viewMode: "neck",      // "neck" | "scale" | "split"
+        highAtTop: true,       // true = High c# top (matches Tab); false = Low C# top (Player POV)
+        tone: "frost",         // "frost" | "crunch" | "clean"
+        speedPct: 100,
+        masterVol: 0.85,
+        backingOn: true,
+        clickOn: false,
+        waitMode: false,
+        waitingForFret: false,
+        loopOn: true,
+        rampOn: false,
+        loopRepeats: 0,
+
+        isPlaying: false,
+        currentStep: 0,
+        loopA: 0,
+        loopB: SECTIONS.full_song.steps.length - 1,
+
+        // Precision audio scheduler
+        schedStep: 0,
+        nextStepTime: 0,
+        schedTimer: null,
+        visualQueue: [],
+        lastBeatIndex: -1,
+        beatCursor: 0,
+
+        // Visual feedback
+        stringVibe: [0, 0, 0, 0, 0, 0],
+        activeStepStart: 0,
+        activeStepDur: 0.25,
+        lastClickedFret: null, // { s, fret, until }
+        activeTabColEl: null
+      };
+
+      /* ============================================================
+         3. CABINET-SIMULATED BLACK METAL WEB AUDIO ENGINE
+      ============================================================ */
+      let audioCtx = null;
+      let guitarBus = null;
+      let drivePreHP = null;
+      let driveShaper = null;
+      let cabMidPeak = null;
+      let cabLP1 = null;
+      let cabLP2 = null;
+      let cabLowBump = null;
+      let reverbConv = null;
+      let reverbWet = null;
+      let backingBus = null;
+      let masterGain = null;
+      let limiter = null;
+      let noiseBuffer = null;
+
+      function makeTubeCurve(gainAmt) {
+        const n = 2048;
+        const curve = new Float32Array(n);
+        if (gainAmt <= 1) {
+          for (let i = 0; i < n; i++) curve[i] = (i * 2) / n - 1;
+          return curve;
+        }
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          // Asymmetric vacuum-tube clipping (warm even harmonics, no fizzy hard-clip hash)
+          const shifted = x + 0.04;
+          const y = Math.tanh(shifted * gainAmt) - Math.tanh(0.04 * gainAmt);
+          curve[i] = y / Math.tanh(gainAmt);
+        }
+        return curve;
+      }
+
+      function createColdHallIR(ctx) {
+        // Dark Norwegian concrete/stone room ambience (0.95s, tight & atmospheric)
+        const dur = 0.95;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = buf.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const raw = Math.random() * 2 - 1;
+            lp = lp + 0.24 * (raw - lp);
+            const t = i / len;
+            d[i] = lp * Math.pow(1 - t, 3.0) * 0.65;
+          }
+        }
+        return buf;
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          guitarBus = audioCtx.createGain();
+          guitarBus.gain.value = 0.78;
+
+          // Tight pre-distortion highpass prevents C# low-end mud
+          drivePreHP = audioCtx.createBiquadFilter();
+          drivePreHP.type = "highpass";
+          drivePreHP.frequency.value = 105;
+
+          driveShaper = audioCtx.createWaveShaper();
+          driveShaper.oversample = "4x";
+
+          // 4x12 Celestion Guitar Cabinet Simulation (eliminates mosquito fizz!)
+          cabLowBump = audioCtx.createBiquadFilter();
+          cabLowBump.type = "peaking";
+          cabLowBump.frequency.value = 125;
+          cabLowBump.Q.value = 1.1;
+          cabLowBump.gain.value = 3.5;
+
+          cabMidPeak = audioCtx.createBiquadFilter();
+          cabMidPeak.type = "peaking";
+          cabMidPeak.frequency.value = 2150;
+          cabMidPeak.Q.value = 1.2;
+          cabMidPeak.gain.value = 4.2;
+
+          // Dual cascaded lowpass = 24dB/oct realistic speaker cone rolloff above 4.8kHz
+          cabLP1 = audioCtx.createBiquadFilter();
+          cabLP1.type = "lowpass";
+          cabLP1.Q.value = 1.3;
+
+          cabLP2 = audioCtx.createBiquadFilter();
+          cabLP2.type = "lowpass";
+          cabLP2.Q.value = 0.8;
+
+          reverbConv = audioCtx.createConvolver();
+          reverbConv.buffer = createColdHallIR(audioCtx);
+          reverbWet = audioCtx.createGain();
+          reverbWet.gain.value = 0.24;
+
+          backingBus = audioCtx.createGain();
+          backingBus.gain.value = 0.72;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.masterVol;
+
+          limiter = audioCtx.createDynamicsCompressor();
+          limiter.threshold.value = -6;
+          limiter.knee.value = 10;
+          limiter.ratio.value = 8;
+          limiter.attack.value = 0.002;
+          limiter.release.value = 0.09;
+
+          // Wire Guitar -> PreHP -> Tube Drive -> 4x12 Cab -> Dry + Stone Reverb -> Master
+          guitarBus.connect(drivePreHP);
+          drivePreHP.connect(driveShaper);
+          driveShaper.connect(cabLowBump);
+          cabLowBump.connect(cabMidPeak);
+          cabMidPeak.connect(cabLP1);
+          cabLP1.connect(cabLP2);
+
+          cabLP2.connect(masterGain);
+          cabLP2.connect(reverbConv);
+          reverbConv.connect(reverbWet);
+          reverbWet.connect(masterGain);
+
+          backingBus.connect(masterGain);
+          masterGain.connect(limiter);
+          limiter.connect(audioCtx.destination);
+
+          // Shared noise buffer (0.4s)
+          const bufLen = Math.floor(audioCtx.sampleRate * 0.4);
+          noiseBuffer = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const nd = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) nd[i] = Math.random() * 2 - 1;
+
+          applyToneSettings();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function applyToneSettings() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (state.tone === "clean") {
+          driveShaper.curve = makeTubeCurve(1.4);
+          cabMidPeak.gain.setTargetAtTime(1.5, now, 0.02);
+          cabLP1.frequency.setTargetAtTime(5600, now, 0.02);
+          cabLP2.frequency.setTargetAtTime(6400, now, 0.02);
+          reverbWet.gain.setTargetAtTime(0.28, now, 0.02);
+          guitarBus.gain.setTargetAtTime(0.95, now, 0.02);
+        } else if (state.tone === "crunch") {
+          driveShaper.curve = makeTubeCurve(7.5);
+          cabMidPeak.gain.setTargetAtTime(3.2, now, 0.02);
+          cabLP1.frequency.setTargetAtTime(4200, now, 0.02);
+          cabLP2.frequency.setTargetAtTime(4900, now, 0.02);
+          reverbWet.gain.setTargetAtTime(0.20, now, 0.02);
+          guitarBus.gain.setTargetAtTime(0.76, now, 0.02);
+        } else {
+          // Frostbitten Norwegian Black Metal Gain (snarling presence, smooth cab rolloff)
+          driveShaper.curve = makeTubeCurve(18.0);
+          cabMidPeak.gain.setTargetAtTime(5.0, now, 0.02);
+          cabLP1.frequency.setTargetAtTime(4450, now, 0.02);
+          cabLP2.frequency.setTargetAtTime(4800, now, 0.02);
+          reverbWet.gain.setTargetAtTime(0.30, now, 0.02);
+          guitarBus.gain.setTargetAtTime(0.68, now, 0.02);
+        }
+      }
+
+      function playGuitarNote({ s, fret, targetFret = null, tech = "", durSec = 0.4, time = null, chordSize = 1 }) {
+        ensureAudio();
+        const t0 = time !== null ? time : audioCtx.currentTime;
+        const midi = STRING_MIDI[s] + fret;
+        const f0 = 440 * Math.pow(2, (midi - 69) / 12);
+        const endMidi = targetFret !== null ? STRING_MIDI[s] + targetFret : midi;
+        const fEnd = 440 * Math.pow(2, (endMidi - 69) / 12);
+
+        const isStaccato = tech.includes("Staccato") || tech.includes("PM");
+        const isBend = tech.includes("Bend") || tech.includes("b15");
+        const isVibrato = tech.includes("Vibrato") || tech.includes("~");
+
+        const dur = isStaccato
+          ? Math.max(0.08, Math.min(0.18, durSec * 0.72))
+          : Math.max(0.14, Math.min(durSec * 1.25, 1.55));
+
+        // Plucked string voice: Sawtooth body + Triangle fundamental + subtle octave shimmer
+        const oscBody = audioCtx.createOscillator();
+        const oscFund = audioCtx.createOscillator();
+        oscBody.type = state.tone === "clean" ? "triangle" : "sawtooth";
+        oscFund.type = "triangle";
+
+        oscBody.frequency.setValueAtTime(f0, t0);
+        oscFund.frequency.setValueAtTime(f0 * 1.0025, t0);
+
+        if (isBend && Math.abs(fEnd - f0) > 1) {
+          const bendT = Math.min(dur * 0.55, 0.24);
+          oscBody.frequency.exponentialRampToValueAtTime(fEnd, t0 + bendT);
+          oscFund.frequency.exponentialRampToValueAtTime(fEnd * 1.002, t0 + bendT);
+        }
+
+        if (isVibrato) {
+          const lfo = audioCtx.createOscillator();
+          const lg = audioCtx.createGain();
+          lfo.frequency.value = 5.6;
+          lg.gain.value = fEnd * 0.013;
+          lfo.connect(lg);
+          lg.connect(oscBody.frequency);
+          lg.connect(oscFund.frequency);
+          lfo.start(t0 + 0.09);
+          lfo.stop(t0 + dur + 0.04);
+        }
+
+        // Dynamic pluck filter (bright metallic pick attack decaying into woody sustain)
+        const pluckLP = audioCtx.createBiquadFilter();
+        pluckLP.type = "lowpass";
+        pluckLP.Q.value = 1.2;
+        const startCut = isStaccato ? 1600 : (state.tone === "clean" ? 4200 : 5400);
+        const endCut = isStaccato ? 520 : Math.max(950, f0 * 4.5);
+        pluckLP.frequency.setValueAtTime(startCut, t0);
+        pluckLP.frequency.exponentialRampToValueAtTime(endCut, t0 + Math.min(0.32, dur));
+
+        // Realistic plectrum click transient
+        const pickSrc = audioCtx.createBufferSource();
+        pickSrc.buffer = noiseBuffer;
+        const pickBP = audioCtx.createBiquadFilter();
+        pickBP.type = "bandpass";
+        pickBP.frequency.value = isStaccato ? 1900 : 3200;
+        pickBP.Q.value = 2.0;
+        const pickG = audioCtx.createGain();
+        pickG.gain.setValueAtTime(state.tone === "clean" ? 0.14 : 0.26, t0);
+        pickG.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.016);
+        pickSrc.connect(pickBP);
+        pickBP.connect(pickG);
+        pickG.connect(guitarBus);
+        pickSrc.start(t0);
+        pickSrc.stop(t0 + 0.02);
+
+        const gBody = audioCtx.createGain();
+        const gFund = audioCtx.createGain();
+        gBody.gain.value = 0.56;
+        gFund.gain.value = 0.44;
+
+        // Scale chord voices cleanly so 4-note barres don't overload
+        const polyScale = 1 / Math.pow(chordSize, 0.42);
+        const env = audioCtx.createGain();
+        env.gain.setValueAtTime(0.0005, t0);
+        env.gain.linearRampToValueAtTime(0.46 * polyScale, t0 + 0.004);
+        env.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+
+        oscBody.connect(gBody);
+        oscFund.connect(gFund);
+        gBody.connect(pluckLP);
+        gFund.connect(pluckLP);
+        pluckLP.connect(env);
+        env.connect(guitarBus);
+
+        oscBody.start(t0);
+        oscFund.start(t0);
+        oscBody.stop(t0 + dur + 0.03);
+        oscFund.stop(t0 + dur + 0.03);
+      }
+
+      function playDrum(kind, time) {
+        if (!audioCtx) return;
+        const t = time !== null ? time : audioCtx.currentTime;
+
+        if (kind === "kick") {
+          // Clicky black metal trigger kick
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(145, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.045);
+          g.gain.setValueAtTime(0.52, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+          osc.connect(g);
+          g.connect(backingBus);
+          osc.start(t);
+          osc.stop(t + 0.11);
+
+          const clk = audioCtx.createBufferSource();
+          clk.buffer = noiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 3400;
+          bp.Q.value = 2.0;
+          const cg = audioCtx.createGain();
+          cg.gain.setValueAtTime(0.22, t);
+          cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.015);
+          clk.connect(bp);
+          bp.connect(cg);
+          cg.connect(backingBus);
+          clk.start(t);
+          clk.stop(t + 0.02);
+
+        } else if (kind === "snare") {
+          // Sharp cracking black metal snare
+          const body = audioCtx.createOscillator();
+          const bg = audioCtx.createGain();
+          body.type = "triangle";
+          body.frequency.setValueAtTime(215, t);
+          body.frequency.exponentialRampToValueAtTime(125, t + 0.045);
+          bg.gain.setValueAtTime(0.32, t);
+          bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+          body.connect(bg);
+          bg.connect(backingBus);
+          body.start(t);
+          body.stop(t + 0.09);
+
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 1400;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.38, t);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+          ns.connect(hp);
+          hp.connect(ng);
+          ng.connect(backingBus);
+          ns.start(t);
+          ns.stop(t + 0.13);
+
+        } else if (kind === "crash") {
+          const ns = audioCtx.createBufferSource();
+          ns.buffer = noiseBuffer;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 4600;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(0.24, t);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+          ns.connect(hp);
+          hp.connect(ng);
+          ng.connect(backingBus);
+          ns.start(t);
+          ns.stop(t + 0.36);
+
+        } else if (kind === "click" || kind === "click_hi") {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(kind === "click_hi" ? 1760 : 1175, t);
+          g.gain.setValueAtTime(0.26, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.04);
+        }
+      }
+
+      function playBass(midi, durSec, time) {
+        if (!audioCtx) return;
+        const t = time !== null ? time : audioCtx.currentTime;
+        const f = 440 * Math.pow(2, (midi - 69) / 12);
+        const osc = audioCtx.createOscillator();
+        const lp = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f, t);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(520, t);
+        lp.frequency.exponentialRampToValueAtTime(210, t + Math.min(durSec, 0.35));
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(durSec * 1.15, 0.85));
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(backingBus);
+        osc.start(t);
+        osc.stop(t + Math.min(durSec * 1.2, 0.9));
+      }
+
+      /* ============================================================
+         4. DOM REFERENCES
+      ============================================================ */
+      const el = {
+        btnTestChord: document.getElementById("btn-test-chord"),
+        btnTunerToggle: document.getElementById("btn-tuner-toggle"),
+        tunerDrawer: document.getElementById("tuner-drawer"),
+        tunerButtons: document.getElementById("tuner-buttons"),
+
+        btnPlay: document.getElementById("btn-play"),
+        iconPlay: document.getElementById("icon-play"),
+        iconPause: document.getElementById("icon-pause"),
+        labelPlay: document.getElementById("label-play"),
+        btnStop: document.getElementById("btn-stop"),
+        btnStepBack: document.getElementById("btn-step-back"),
+        btnStepFwd: document.getElementById("btn-step-fwd"),
+
+        btnBacking: document.getElementById("btn-backing"),
+        btnClick: document.getElementById("btn-click"),
+        btnWait: document.getElementById("btn-wait"),
+        btnLoop: document.getElementById("btn-loop"),
+        btnRamp: document.getElementById("btn-ramp"),
+
+        sliderSpeed: document.getElementById("slider-speed"),
+        labelSpeed: document.getElementById("label-speed"),
+        sliderVol: document.getElementById("slider-vol"),
+        labelVol: document.getElementById("label-vol"),
+
+        labelSectionTip: document.getElementById("label-section-tip"),
+        btnFlipNeck: document.getElementById("btn-flip-neck"),
+
+        inspNote: document.getElementById("insp-note"),
+        inspInterval: document.getElementById("insp-interval"),
+        inspTech: document.getElementById("insp-tech"),
+
+        wrapNeck: document.getElementById("wrap-neck"),
+        wrapScale: document.getElementById("wrap-scale"),
+        neckCanvas: document.getElementById("neck-canvas"),
+        scaleCanvas: document.getElementById("scale-canvas"),
+
+        badgeStep: document.getElementById("badge-step"),
+        badgeWait: document.getElementById("badge-wait"),
+        btnSetA: document.getElementById("btn-set-a"),
+        btnSetB: document.getElementById("btn-set-b"),
+        btnResetAB: document.getElementById("btn-reset-ab"),
+        lblA: document.getElementById("lbl-a"),
+        lblB: document.getElementById("lbl-b"),
+        tabScrubber: document.getElementById("tab-scrubber"),
+        tabScroll: document.getElementById("tab-scroll"),
+        tabGrid: document.getElementById("tab-grid"),
+        statusToast: document.getElementById("status-toast")
+      };
+
+      function getSteps() {
+        return SECTIONS[state.sectionId].steps;
+      }
+
+      function getEffectiveBpm() {
+        return BASE_BPM * (state.speedPct / 100);
+      }
+
+      function setStatus(msg) {
+        el.statusToast.textContent = msg;
+      }
+
+      /* ============================================================
+         5. PRECISION LOOKAHEAD PLAYBACK SCHEDULER
+      ============================================================ */
+      const LOOKAHEAD_MS = 24;
+      const SCHEDULE_AHEAD_SEC = 0.11;
+
+      function scheduleStepAudio(stepIdx, time, beatPos) {
+        const steps = getSteps();
+        const step = steps[stepIdx];
+        if (!step) return;
+
+        const quarterSec = 60.0 / getEffectiveBpm();
+        const durSec = quarterSec * (step.dur || 0.5);
+
+        // 1. Guitar notes
+        if (step.notes && step.notes.length > 0) {
+          step.notes.forEach((n, idx) => {
+            playGuitarNote({
+              s: n.s,
+              fret: n.fret,
+              targetFret: n.targetFret ?? null,
+              tech: n.tech || "",
+              durSec: durSec,
+              time: time + idx * 0.004,
+              chordSize: step.notes.length
+            });
+          });
+        }
+
+        // 2. Backing Blast-Beat / Half-Time Drums & C# Bass
+        if (state.backingOn) {
+          if (step.bass) playBass(step.bass, durSec, time);
+
+          if (step.groove === "blast") {
+            // True black metal blast beat: alternating kick + snare across 16ths
+            const subTick = Math.round(beatPos * 4);
+            playDrum(subTick % 2 === 0 ? "kick" : "snare", time);
+            if (step.barStart) playDrum("crash", time);
+          } else if (step.groove === "accent") {
+            playDrum("kick", time);
+            playDrum("snare", time);
+            playDrum("crash", time);
+          } else if (step.groove === "half") {
+            const b = Math.floor(beatPos) % 4;
+            playDrum(b % 2 === 0 ? "kick" : "snare", time);
+            if (step.barStart) playDrum("crash", time);
+          }
+        }
+
+        // 3. Metronome click on quarter-note boundaries
+        if (state.clickOn) {
+          const curBeat = Math.floor(beatPos + 0.0001);
+          if (curBeat !== state.lastBeatIndex) {
+            state.lastBeatIndex = curBeat;
+            playDrum(curBeat % 4 === 0 ? "click_hi" : "click", time);
+          }
+        }
+
+        state.visualQueue.push({
+          time: time,
+          stepIdx: stepIdx,
+          durSec: durSec,
+          notes: step.notes || []
+        });
+      }
+
+      function schedulerTick() {
+        if (!state.isPlaying || state.waitingForFret || !audioCtx) return;
+
+        const steps = getSteps();
+        while (state.nextStepTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
+          const idx = state.schedStep;
+          const step = steps[idx];
+          const quarterSec = 60.0 / getEffectiveBpm();
+          const stepDur = quarterSec * (step?.dur || 0.5);
+
+          scheduleStepAudio(idx, state.nextStepTime, state.beatCursor);
+
+          // In Wait Mode, schedule just this step then pause waiting for user fret click
+          if (state.waitMode && step?.notes?.length > 0) {
+            state.waitingForFret = true;
+            el.badgeWait.classList.remove("hidden");
+            break;
+          }
+
+          state.nextStepTime += stepDur;
+          state.beatCursor += (step?.dur || 0.5);
+
+          let nextIdx = idx + 1;
+          if (state.loopOn && nextIdx > state.loopB) {
+            nextIdx = state.loopA;
+            handleLoopWrap();
+          } else if (nextIdx >= steps.length) {
+            if (state.loopOn) {
+              nextIdx = 0;
+              handleLoopWrap();
+            } else {
+              // End of song after current step finishes
+              const stopDelay = Math.max(50, (state.nextStepTime - audioCtx.currentTime) * 1000);
+              setTimeout(() => { if (state.isPlaying) setPlaying(false); }, stopDelay);
+              break;
+            }
+          }
+          state.schedStep = nextIdx;
+        }
+      }
+
+      function handleLoopWrap() {
+        if (!state.rampOn) return;
+        state.loopRepeats++;
+        if (state.loopRepeats >= 2 && state.speedPct < 100) {
+          state.loopRepeats = 0;
+          setSpeed(Math.min(100, state.speedPct + 5));
+          setStatus(`Speed Ramp → ${state.speedPct}% (${Math.round(getEffectiveBpm())} BPM)`);
+        }
+      }
+
+      function triggerSingleStepImmediate(stepIdx) {
+        ensureAudio();
+        const steps = getSteps();
+        const step = steps[stepIdx];
+        if (!step) return;
+        const quarterSec = 60.0 / getEffectiveBpm();
+        const durSec = quarterSec * (step.dur || 0.5);
+
+        if (step.notes) {
+          step.notes.forEach((n, idx) => {
+            playGuitarNote({
+              s: n.s,
+              fret: n.fret,
+              targetFret: n.targetFret ?? null,
+              tech: n.tech || "",
+              durSec: Math.max(0.35, durSec),
+              time: audioCtx.currentTime + idx * 0.005,
+              chordSize: step.notes.length
+            });
+            state.stringVibe[n.s] = 1.0;
+          });
+        }
+        state.activeStepStart = performance.now();
+        state.activeStepDur = Math.max(0.25, durSec);
+      }
+
+      function setPlaying(play) {
+        if (play) {
+          ensureAudio();
+          state.isPlaying = true;
+          state.waitingForFret = false;
+          state.visualQueue = [];
+          state.schedStep = state.currentStep;
+          state.beatCursor = 0;
+          state.lastBeatIndex = -1;
+          state.nextStepTime = audioCtx.currentTime + 0.035;
+
+          el.btnPlay.classList.add("is-playing");
+          el.iconPlay.classList.add("hidden");
+          el.iconPause.classList.remove("hidden");
+          el.labelPlay.textContent = "Pause";
+          el.badgeWait.classList.add("hidden");
+
+          schedulerTick();
+          state.schedTimer = window.setInterval(schedulerTick, LOOKAHEAD_MS);
+        } else {
+          state.isPlaying = false;
+          state.waitingForFret = false;
+          if (state.schedTimer !== null) {
+            clearInterval(state.schedTimer);
+            state.schedTimer = null;
+          }
+          state.visualQueue = [];
+          el.btnPlay.classList.remove("is-playing");
+          el.iconPlay.classList.remove("hidden");
+          el.iconPause.classList.add("hidden");
+          el.labelPlay.textContent = "Play";
+          el.badgeWait.classList.add("hidden");
+        }
+      }
+
+      function jumpToStep(idx, playSound = true) {
+        const steps = getSteps();
+        const clamped = Math.max(0, Math.min(steps.length - 1, idx));
+        state.currentStep = clamped;
+        state.schedStep = clamped;
+        state.waitingForFret = false;
+        el.badgeWait.classList.add("hidden");
+
+        if (state.isPlaying && audioCtx) {
+          state.visualQueue = [];
+          state.nextStepTime = audioCtx.currentTime + 0.03;
+        } else if (playSound) {
+          triggerSingleStepImmediate(clamped);
+        }
+
+        syncStepUI(clamped);
+      }
+
+      function stepDelta(delta) {
+        const steps = getSteps();
+        let next = state.currentStep + delta;
+        if (delta > 0) {
+          if (state.loopOn && next > state.loopB) next = state.loopA;
+          else if (next >= steps.length) next = 0;
+        } else {
+          if (state.loopOn && next < state.loopA) next = state.loopB;
+          else if (next < 0) next = steps.length - 1;
+        }
+        jumpToStep(next, true);
+      }
+
+      /* ============================================================
+         6. ZERO-JANK TABLATURE & INSPECTOR UI
+      ============================================================ */
+      function buildTabGridOnce() {
+        const steps = getSteps();
+        el.tabGrid.innerHTML = "";
+        state.activeTabColEl = null;
+
+        // Wrapper flex row: Left string labels + Scrollable columns
+        const container = document.createElement("div");
+        container.className = "flex items-stretch";
+
+        // Sticky String Label Column
+        const labelCol = document.createElement("div");
+        labelCol.className = "sticky left-0 z-10 bg-zinc-950 border-r border-zinc-700 pr-2.5 flex flex-col shrink-0";
+        const hasTags = steps.some(s => s.sectionTag);
+        if (hasTags) {
+          const tagPad = document.createElement("div");
+          tagPad.className = "h-5";
+          labelCol.appendChild(tagPad);
+        }
+        for (let s = 0; s < 6; s++) {
+          const lbl = document.createElement("div");
+          lbl.className = "h-7 flex items-center justify-end font-bold text-amber-400";
+          lbl.textContent = STRING_NAMES[s];
+          labelCol.appendChild(lbl);
+        }
+        container.appendChild(labelCol);
+
+        // One DOM column per step (toggled via class only during playback!)
+        steps.forEach((step, idx) => {
+          const col = document.createElement("div");
+          col.id = `tab-col-${idx}`;
+          col.className = `tab-col flex flex-col shrink-0 ${step.barStart ? "tab-bar-start" : ""}`;
+          col.dataset.idx = String(idx);
+
+          if (hasTags) {
+            const tagCell = document.createElement("div");
+            tagCell.className = "h-5 px-1 text-xs font-bold text-red-400 whitespace-nowrap overflow-visible";
+            tagCell.textContent = step.sectionTag || "";
+            col.appendChild(tagCell);
+          }
+
+          for (let s = 0; s < 6; s++) {
+            const cell = document.createElement("div");
+            cell.className = "h-7 relative flex items-center justify-center";
+            const line = document.createElement("span");
+            line.className = "absolute inset-x-0 top-1/2 h-px bg-zinc-800 pointer-events-none";
+            cell.appendChild(line);
+
+            const note = step.notes?.find(n => n.s === s);
+            if (note) {
+              const pill = document.createElement("span");
+              pill.className = "tab-fret-pill relative z-10";
+              pill.textContent = note.label;
+              cell.appendChild(pill);
+            }
+            col.appendChild(cell);
+          }
+
+          col.addEventListener("click", () => jumpToStep(idx, true));
+          container.appendChild(col);
+        });
+
+        el.tabGrid.appendChild(container);
+        updateTabLoopStyles();
+        syncStepUI(state.currentStep);
+      }
+
+      function updateTabLoopStyles() {
+        const steps = getSteps();
+        el.lblA.textContent = String(state.loopA + 1);
+        el.lblB.textContent = String(state.loopB + 1);
+        el.tabScrubber.max = String(Math.max(0, steps.length - 1));
+
+        for (let i = 0; i < steps.length; i++) {
+          const col = document.getElementById(`tab-col-${i}`);
+          if (!col) continue;
+          const out = state.loopOn && (i < state.loopA || i > state.loopB);
+          col.classList.toggle("tab-out-loop", out);
+          col.classList.toggle("tab-loop-a", state.loopOn && i === state.loopA);
+          col.classList.toggle("tab-loop-b", state.loopOn && i === state.loopB);
+        }
+      }
+
+      function syncStepUI(stepIdx) {
+        const steps = getSteps();
+        const step = steps[stepIdx];
+
+        // Lightweight class swap on tab column (zero DOM rebuild!)
+        if (state.activeTabColEl) {
+          state.activeTabColEl.classList.remove("tab-active");
+        }
+        const nextCol = document.getElementById(`tab-col-${stepIdx}`);
+        if (nextCol) {
+          nextCol.classList.add("tab-active");
+          state.activeTabColEl = nextCol;
+
+          // Smooth auto-scroll only when playhead approaches edges
+          const colLeft = nextCol.offsetLeft;
+          const viewLeft = el.tabScroll.scrollLeft;
+          const viewW = el.tabScroll.clientWidth;
+          if (colLeft < viewLeft + 48 || colLeft > viewLeft + viewW - 96) {
+            el.tabScroll.scrollLeft = Math.max(0, colLeft - viewW * 0.28);
+          }
+        }
+
+        el.tabScrubber.value = String(stepIdx);
+        el.badgeStep.textContent = `Step ${stepIdx + 1} / ${steps.length}`;
+
+        // Update Active Note & Fretting Hand Inspector
+        for (let f = 0; f <= 4; f++) {
+          const chip = document.getElementById(`finger-${f}`);
+          if (chip) chip.classList.remove("active");
+        }
+
+        if (!step || !step.notes || step.notes.length === 0) {
+          el.inspNote.textContent = "Rest";
+          el.inspInterval.textContent = "—";
+          el.inspTech.textContent = "Pause";
+          return;
+        }
+
+        const primary = step.notes[0];
+        const midi = STRING_MIDI[primary.s] + primary.fret;
+        const iv = getInterval(midi);
+
+        if (step.notes.length > 1) {
+          const names = step.notes.map(n => midiToName(STRING_MIDI[n.s] + n.fret, false)).join("+");
+          el.inspNote.textContent = `${names} (${STRING_NAMES[primary.s]}:${primary.fret})`;
+        } else {
+          el.inspNote.textContent = `${midiToName(midi, true)} (${STRING_NAMES[primary.s]}:${primary.fret})`;
+        }
+        el.inspInterval.textContent = iv.label;
+        el.inspTech.textContent = primary.tech || "Alternate Pick";
+
+        step.notes.forEach(n => {
+          const chip = document.getElementById(`finger-${n.finger}`);
+          if (chip) chip.classList.add("active");
+        });
+      }
+
+      /* ============================================================
+         7. EBONY FRETBOARD & C# PHRYGIAN/TRITONE SCALE MAP RENDERERS
+      ============================================================ */
+      const NUM_FRETS = 15;
+
+      function getLayout(w, h) {
+        const padLeft = 46;
+        const padRight = 18;
+        const padTop = 30;
+        const padBottom = 22;
+        const neckW = Math.max(300, w - padLeft - padRight);
+        const neckH = Math.max(120, h - padTop - padBottom);
+        const maxNorm = 1 - Math.pow(2, -NUM_FRETS / 12);
+
+        const fretX = (f) => {
+          if (f <= 0) return padLeft;
+          return padLeft + ((1 - Math.pow(2, -f / 12)) / maxNorm) * neckW;
+        };
+
+        // Honest orientation:
+        // highAtTop=true  -> s=0 (High c#) at visual row 0 (TOP), s=5 (Low C#) at row 5 (BOTTOM) [Matches Tab!]
+        // highAtTop=false -> s=5 (Low C#) at visual row 0 (TOP), s=0 (High c#) at row 5 (BOTTOM) [Player POV!]
+        const stringY = (s) => {
+          const row = state.highAtTop ? s : (5 - s);
+          return padTop + (row / 5) * neckH;
+        };
+
+        return { padLeft, padTop, neckW, neckH, fretX, stringY };
+      }
+
+      function prepCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        const w = rect.width;
+        const h = rect.height;
+        const pw = Math.floor(w * dpr);
+        const ph = Math.floor(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) {
+          canvas.width = pw;
+          canvas.height = ph;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawNeckCanvas(nowMs) {
+        if (state.viewMode === "scale") return;
+        const p = prepCanvas(el.neckCanvas);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const g = getLayout(w, h);
+
+        ctx.fillStyle = "#090a0d";
+        ctx.fillRect(0, 0, w, h);
+
+        // Dark Ebony Fingerboard
+        const wood = ctx.createLinearGradient(0, g.padTop - 10, 0, g.padTop + g.neckH + 10);
+        wood.addColorStop(0, "#1c191a");
+        wood.addColorStop(0.5, "#121011");
+        wood.addColorStop(1, "#0d0b0c");
+        ctx.fillStyle = wood;
+        ctx.fillRect(g.fretX(0), g.padTop - 10, g.fretX(NUM_FRETS) - g.fretX(0), g.neckH + 20);
+        ctx.strokeStyle = "#3a3538";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(g.fretX(0), g.padTop - 10, g.fretX(NUM_FRETS) - g.fretX(0), g.neckH + 20);
+
+        // Fret Numbers, Diamond Inlays & Silver Fret Wires
+        const inlays = [3, 5, 7, 9, 15];
+        for (let f = 1; f <= NUM_FRETS; f++) {
+          const xPrev = g.fretX(f - 1);
+          const xCur = g.fretX(f);
+          const midX = (xPrev + xCur) / 2;
+          const midY = g.padTop + g.neckH / 2;
+
+          // Fret label (minimum 12px for clean legibility)
+          ctx.fillStyle = (f === 12 || f === 5 || f === 7) ? "#f59e0b" : "#9ca3af";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(f), midX, g.padTop - 18);
+
+          // Gothic diamond pearl inlays
+          if (inlays.includes(f)) {
+            ctx.fillStyle = "rgba(229, 231, 235, 0.22)";
+            ctx.beginPath();
+            ctx.moveTo(midX, midY - 7);
+            ctx.lineTo(midX + 5, midY);
+            ctx.lineTo(midX, midY + 7);
+            ctx.lineTo(midX - 5, midY);
+            ctx.closePath();
+            ctx.fill();
+          } else if (f === 12) {
+            [-g.neckH * 0.24, g.neckH * 0.24].forEach(dy => {
+              ctx.fillStyle = "rgba(239, 68, 68, 0.35)";
+              ctx.beginPath();
+              ctx.moveTo(midX, midY + dy - 7);
+              ctx.lineTo(midX + 5, midY + dy);
+              ctx.lineTo(midX, midY + dy + 7);
+              ctx.lineTo(midX - 5, midY + dy);
+              ctx.closePath();
+              ctx.fill();
+            });
+          }
+
+          // Fret wire
+          ctx.beginPath();
+          ctx.moveTo(xCur, g.padTop - 9);
+          ctx.lineTo(xCur, g.padTop + g.neckH + 9);
+          ctx.strokeStyle = "#8a94a6";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+
+        // Bone Nut
+        ctx.beginPath();
+        ctx.moveTo(g.fretX(0), g.padTop - 10);
+        ctx.lineTo(g.fretX(0), g.padTop + g.neckH + 10);
+        ctx.strokeStyle = "#e7e5e0";
+        ctx.lineWidth = 4.5;
+        ctx.stroke();
+
+        // 6 Strings + Vibration
+        for (let s = 0; s < 6; s++) {
+          const y = g.stringY(s);
+          const vibe = state.stringVibe[s];
+          const thick = 1.1 + (s / 5) * 2.3; // Low C# (s=5) thickest
+
+          ctx.fillStyle = s === 5 ? "#f87171" : "#fbbf24";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(STRING_NAMES[s], g.fretX(0) - 10, y);
+
+          ctx.beginPath();
+          ctx.moveTo(g.fretX(0), y);
+          if (vibe > 0.04) {
+            const amp = Math.sin(nowMs * 0.085) * vibe * 4.2;
+            ctx.quadraticCurveTo(g.fretX(0) + g.neckW * 0.5, y + amp, g.fretX(NUM_FRETS), y);
+            ctx.strokeStyle = "#f87171";
+          } else {
+            ctx.lineTo(g.fretX(NUM_FRETS), y);
+            ctx.strokeStyle = s >= 3 ? "rgba(209, 181, 146, 0.78)" : "rgba(226, 232, 240, 0.72)";
+          }
+          ctx.lineWidth = thick;
+          ctx.stroke();
+        }
+
+        const steps = getSteps();
+        const curStep = steps[state.currentStep];
+        const nextIdx = (state.loopOn && state.currentStep >= state.loopB)
+          ? state.loopA
+          : (state.currentStep + 1) % steps.length;
+        const nextStep = steps[nextIdx];
+
+        // Next-Note Preview (dashed amber outline)
+        if (nextStep && nextStep.notes) {
+          nextStep.notes.forEach(n => {
+            const f = Math.min(NUM_FRETS, n.fret);
+            const x = f === 0 ? g.fretX(0) - 2 : (g.fretX(f - 1) + g.fretX(f)) / 2;
+            const y = g.stringY(n.s);
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+            ctx.fill();
+            ctx.setLineDash([3, 2]);
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+        }
+
+        // User-clicked flash halo
+        if (state.lastClickedFret && nowMs < state.lastClickedFret.until) {
+          const cf = state.lastClickedFret;
+          const x = cf.fret === 0 ? g.fretX(0) - 2 : (g.fretX(cf.fret - 1) + g.fretX(cf.fret)) / 2;
+          const y = g.stringY(cf.s);
+          ctx.beginPath();
+          ctx.arc(x, y, 17, 0, Math.PI * 2);
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+
+        // Active Step Markers (Glowing Crimson with Finger Number)
+        if (curStep && curStep.notes) {
+          const stepElapsed = (nowMs - state.activeStepStart) / 1000;
+          const prog = Math.max(0, Math.min(1, stepElapsed / Math.max(0.08, state.activeStepDur)));
+
+          curStep.notes.forEach(n => {
+            const f = Math.min(NUM_FRETS, n.fret);
+            let x = f === 0 ? g.fretX(0) - 2 : (g.fretX(f - 1) + g.fretX(f)) / 2;
+            let y = g.stringY(n.s);
+
+            if (n.tech && n.tech.includes("Bend") && n.targetFret) {
+              y += (state.highAtTop ? 1 : -1) * Math.sin(prog * Math.PI * 0.7) * 11;
+            }
+
+            // Crimson outer glow
+            ctx.beginPath();
+            ctx.arc(x, y, 16, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(239, 68, 68, 0.30)";
+            ctx.fill();
+
+            // Solid badge
+            ctx.beginPath();
+            ctx.arc(x, y, 12, 0, Math.PI * 2);
+            ctx.fillStyle = f === 0 ? "#f59e0b" : "#dc2626";
+            ctx.fill();
+            ctx.strokeStyle = "#fef2f2";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.fillStyle = f === 0 ? "#090a0c" : "#ffffff";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(f === 0 ? "0" : String(n.finger), x, y + 0.5);
+          });
+        }
+      }
+
+      function drawScaleCanvas() {
+        if (state.viewMode === "neck") return;
+        const p = prepCanvas(el.scaleCanvas);
+        if (!p) return;
+        const { ctx, w, h } = p;
+        const g = getLayout(w, h);
+
+        ctx.fillStyle = "#090a0d";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = "#12151c";
+        ctx.fillRect(g.fretX(0), g.padTop - 8, g.fretX(NUM_FRETS) - g.fretX(0), g.neckH + 16);
+
+        for (let f = 1; f <= NUM_FRETS; f++) {
+          const x = g.fretX(f);
+          const midX = (g.fretX(f - 1) + x) / 2;
+          ctx.fillStyle = (f === 12 || f === 5 || f === 7) ? "#f59e0b" : "#9ca3af";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(f), midX, g.padTop - 16);
+
+          ctx.beginPath();
+          ctx.moveTo(x, g.padTop - 8);
+          ctx.lineTo(x, g.padTop + g.neckH + 8);
+          ctx.strokeStyle = "#333b4a";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // Strings
+        for (let s = 0; s < 6; s++) {
+          const y = g.stringY(s);
+          ctx.fillStyle = "#d1d5db";
+          ctx.font = "bold 12px monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(STRING_NAMES[s], g.fretX(0) - 10, y);
+
+          ctx.beginPath();
+          ctx.moveTo(g.fretX(0), y);
+          ctx.lineTo(g.fretX(NUM_FRETS), y);
+          ctx.strokeStyle = "rgba(156, 163, 175, 0.35)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        const curStep = getSteps()[state.currentStep];
+        const activeSet = new Set((curStep?.notes || []).map(n => `${n.s}:${n.fret}`));
+
+        for (let s = 0; s < 6; s++) {
+          const y = g.stringY(s);
+          for (let f = 0; f <= NUM_FRETS; f++) {
+            const midi = STRING_MIDI[s] + f;
+            const iv = getInterval(midi);
+            const isActive = activeSet.has(`${s}:${f}`);
+            if (!isActive && iv.type === "other") continue;
+            if (!isActive && iv.type === "passing") continue;
+
+            const x = f === 0 ? g.fretX(0) - 1 : (g.fretX(f - 1) + g.fretX(f)) / 2;
+            const r = isActive ? 12 : 9.5;
+
+            let fill = "#1e2430";
+            let stroke = "#64748b";
+            let txt = "#cbd5e1";
+
+            if (isActive) {
+              fill = "#dc2626";
+              stroke = "#ffffff";
+              txt = "#ffffff";
+            } else if (iv.type === "root") {
+              fill = "rgba(16, 185, 129, 0.28)";
+              stroke = "#10b981";
+              txt = "#6ee7b7";
+            } else if (iv.type === "tritone") {
+              fill = "rgba(239, 68, 68, 0.25)";
+              stroke = "#ef4444";
+              txt = "#fca5a5";
+            } else if (iv.type === "phrygian") {
+              fill = "rgba(245, 158, 11, 0.25)";
+              stroke = "#f59e0b";
+              txt = "#fde68a";
+            }
+
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = isActive ? 2 : 1.3;
+            ctx.stroke();
+
+            ctx.fillStyle = txt;
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(iv.deg || midiToName(midi, false), x, y + 0.5);
+          }
+        }
+      }
+
+      /* ============================================================
+         8. CANVAS INTERACTION (AUDITION + WAIT MODE ADVANCE)
+      ============================================================ */
+      function onFretboardPointer(canvas, clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const g = getLayout(rect.width, rect.height);
+
+        // Closest string
+        let bestS = 0;
+        let bestD = Infinity;
+        for (let s = 0; s < 6; s++) {
+          const d = Math.abs(y - g.stringY(s));
+          if (d < bestD) { bestD = d; bestS = s; }
+        }
+
+        // Clicked fret
+        let fret = 0;
+        if (x >= g.fretX(0) + 4) {
+          for (let f = 1; f <= NUM_FRETS; f++) {
+            if (x >= g.fretX(f - 1) && x <= g.fretX(f)) { fret = f; break; }
+            if (f === NUM_FRETS && x > g.fretX(f)) fret = NUM_FRETS;
+          }
+        }
+
+        playGuitarNote({ s: bestS, fret, durSec: 0.65 });
+        state.stringVibe[bestS] = 1.0;
+        state.lastClickedFret = { s: bestS, fret, until: performance.now() + 340 };
+
+        const midi = STRING_MIDI[bestS] + fret;
+        const iv = getInterval(midi);
+        setStatus(`Plucked ${STRING_NAMES[bestS]}:${fret} → ${midiToName(midi, true)} · ${iv.label}`);
+
+        // Wait Mode check!
+        if (state.waitMode && state.waitingForFret) {
+          const curStep = getSteps()[state.currentStep];
+          const hit = curStep?.notes?.some(n => n.s === bestS && n.fret === fret);
+          if (hit) {
+            state.waitingForFret = false;
+            el.badgeWait.classList.add("hidden");
+            const steps = getSteps();
+            let nextIdx = state.currentStep + 1;
+            if (state.loopOn && nextIdx > state.loopB) nextIdx = state.loopA;
+            else if (nextIdx >= steps.length) nextIdx = 0;
+
+            state.currentStep = nextIdx;
+            state.schedStep = nextIdx;
+            syncStepUI(nextIdx);
+            if (state.isPlaying && audioCtx) {
+              state.nextStepTime = audioCtx.currentTime + 0.04;
+              schedulerTick();
+            }
+          }
+        }
+      }
+
+      /* ============================================================
+         9. ANIMATION LOOP (SYNCS VISUAL QUEUE + STRING VIBRATION)
+      ============================================================ */
+      let lastFrame = performance.now();
+
+      function animLoop(now) {
+        const dt = Math.min(0.08, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        for (let s = 0; s < 6; s++) {
+          if (state.stringVibe[s] > 0) {
+            state.stringVibe[s] = Math.max(0, state.stringVibe[s] - dt * 4.5);
+          }
+        }
+
+        if (state.isPlaying && audioCtx) {
+          const tNow = audioCtx.currentTime;
+          while (state.visualQueue.length > 0 && state.visualQueue[0].time <= tNow + 0.015) {
+            const ev = state.visualQueue.shift();
+            state.currentStep = ev.stepIdx;
+            state.activeStepStart = now;
+            state.activeStepDur = ev.durSec;
+            ev.notes.forEach(n => { state.stringVibe[n.s] = 1.0; });
+            syncStepUI(ev.stepIdx);
+          }
+        }
+
+        drawNeckCanvas(now);
+        drawScaleCanvas();
+        requestAnimationFrame(animLoop);
+      }
+
+      /* ============================================================
+         10. CONTROLS & INITIALIZATION
+      ============================================================ */
+      function setSpeed(pct) {
+        state.speedPct = Math.max(40, Math.min(120, pct));
+        el.sliderSpeed.value = String(state.speedPct);
+        el.labelSpeed.textContent = `${state.speedPct}% (${Math.round(getEffectiveBpm())} BPM)`;
+        document.querySelectorAll(".spd-btn").forEach(b => {
+          b.classList.toggle("metal-btn-amber", Number(b.dataset.spd) === state.speedPct);
+        });
+      }
+
+      function selectSection(secId) {
+        if (!SECTIONS[secId]) return;
+        const wasPlaying = state.isPlaying;
+        if (wasPlaying) setPlaying(false);
+
+        state.sectionId = secId;
+        state.currentStep = 0;
+        state.schedStep = 0;
+        state.loopA = 0;
+        state.loopB = SECTIONS[secId].steps.length - 1;
+        state.loopRepeats = 0;
+
+        el.labelSectionTip.textContent = SECTIONS[secId].tip;
+        document.querySelectorAll(".sec-btn").forEach(b => {
+          b.classList.toggle("metal-btn-red", b.dataset.sec === secId);
+        });
+
+        buildTabGridOnce();
+        setStatus(`Loaded ${SECTIONS[secId].title} (${SECTIONS[secId].steps.length} steps)`);
+        if (wasPlaying) setPlaying(true);
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        document.querySelectorAll(".view-btn").forEach(b => {
+          b.classList.toggle("metal-btn-amber", b.dataset.view === mode);
+        });
+        el.wrapNeck.classList.toggle("hidden", mode === "scale");
+        el.wrapScale.classList.toggle("hidden", mode === "neck");
+      }
+
+      function buildTunerBar() {
+        el.tunerButtons.innerHTML = "";
+        // Low C# -> High c# left to right
+        for (let s = 5; s >= 0; s--) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "metal-btn px-2.5 py-1 rounded text-xs font-mono font-bold";
+          btn.textContent = `#${s + 1} ${midiToName(STRING_MIDI[s], true)}`;
+          btn.addEventListener("click", () => {
+            const prevTone = state.tone;
+            state.tone = "clean";
+            applyToneSettings();
+            playGuitarNote({ s, fret: 0, durSec: 1.5 });
+            state.stringVibe[s] = 1.0;
+            setStatus(`Tuning Reference: String ${s + 1} — ${midiToName(STRING_MIDI[s], true)}`);
+            setTimeout(() => { state.tone = prevTone; applyToneSettings(); }, 40);
+          });
+          el.tunerButtons.appendChild(btn);
+        }
+      }
+
+      // Wire events
+      el.btnPlay.addEventListener("click", () => setPlaying(!state.isPlaying));
+      el.btnStop.addEventListener("click", () => {
+        setPlaying(false);
+        jumpToStep(state.loopOn ? state.loopA : 0, false);
+        setStatus("Stopped");
+      });
+      el.btnStepBack.addEventListener("click", () => stepDelta(-1));
+      el.btnStepFwd.addEventListener("click", () => stepDelta(1));
+
+      el.btnTestChord.addEventListener("click", () => {
+        ensureAudio();
+        const t = audioCtx.currentTime;
+        playGuitarNote({ s: 5, fret: 0, durSec: 1.0, time: t, chordSize: 3 });
+        playGuitarNote({ s: 4, fret: 2, durSec: 0.95, time: t + 0.015, chordSize: 3 });
+        playGuitarNote({ s: 3, fret: 2, durSec: 0.90, time: t + 0.03, chordSize: 3 });
+        state.stringVibe[5] = 1; state.stringVibe[4] = 0.9; state.stringVibe[3] = 0.8;
+        setStatus("Plucked C#5 Power Chord (C#:0 · F#:2 · B:2)");
+      });
+
+      el.btnTunerToggle.addEventListener("click", () => {
+        const open = el.tunerDrawer.classList.toggle("hidden");
+        el.btnTunerToggle.classList.toggle("metal-btn-amber", !open);
+      });
+
+      el.btnBacking.addEventListener("click", () => {
+        state.backingOn = !state.backingOn;
+        el.btnBacking.textContent = `Drums/Bass: ${state.backingOn ? "ON" : "OFF"}`;
+        el.btnBacking.classList.toggle("metal-btn-red", state.backingOn);
+      });
+
+      el.btnClick.addEventListener("click", () => {
+        state.clickOn = !state.clickOn;
+        el.btnClick.textContent = `Click: ${state.clickOn ? "ON" : "OFF"}`;
+        el.btnClick.classList.toggle("metal-btn-amber", state.clickOn);
+      });
+
+      el.btnWait.addEventListener("click", () => {
+        state.waitMode = !state.waitMode;
+        if (!state.waitMode) {
+          state.waitingForFret = false;
+          el.badgeWait.classList.add("hidden");
+        }
+        el.btnWait.textContent = `Wait: ${state.waitMode ? "ON" : "OFF"}`;
+        el.btnWait.classList.toggle("metal-btn-red", state.waitMode);
+        setStatus(state.waitMode ? "Wait Mode ON — click highlighted fret on neck to advance" : "Wait Mode OFF");
+      });
+
+      el.btnLoop.addEventListener("click", () => {
+        state.loopOn = !state.loopOn;
+        el.btnLoop.textContent = `Loop: ${state.loopOn ? "ON" : "OFF"}`;
+        el.btnLoop.classList.toggle("metal-btn-amber", state.loopOn);
+        updateTabLoopStyles();
+      });
+
+      el.btnRamp.addEventListener("click", () => {
+        state.rampOn = !state.rampOn;
+        state.loopRepeats = 0;
+        el.btnRamp.textContent = `Ramp: ${state.rampOn ? "ON" : "OFF"}`;
+        el.btnRamp.classList.toggle("metal-btn-amber", state.rampOn);
+        setStatus(state.rampOn ? "Speed Ramp ON (+5% every 2 loops up to 100%)" : "Speed Ramp OFF");
+      });
+
+      document.querySelectorAll(".tone-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tone = btn.dataset.tone;
+          document.querySelectorAll(".tone-btn").forEach(b => {
+            b.classList.toggle("metal-btn-red", b.dataset.tone === state.tone);
+          });
+          applyToneSettings();
+          setStatus(`Amp Tone: ${state.tone.toUpperCase()}`);
+        });
+      });
+
+      el.sliderSpeed.addEventListener("input", (e) => setSpeed(Number(e.target.value)));
+      document.querySelectorAll(".spd-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setSpeed(Number(btn.dataset.spd));
+          setStatus(`Speed set to ${state.speedPct}% (${Math.round(getEffectiveBpm())} BPM)`);
+        });
+      });
+      el.sliderVol.addEventListener("input", (e) => {
+        const pct = Number(e.target.value);
+        state.masterVol = pct / 100;
+        el.labelVol.textContent = `${pct}%`;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.masterVol, audioCtx.currentTime, 0.02);
+        }
+      });
+
+      document.querySelectorAll(".sec-btn").forEach(b => {
+        b.addEventListener("click", () => selectSection(b.dataset.sec));
+      });
+
+      document.querySelectorAll(".view-btn").forEach(b => {
+        b.addEventListener("click", () => setViewMode(b.dataset.view));
+      });
+
+      el.btnFlipNeck.addEventListener("click", () => {
+        state.highAtTop = !state.highAtTop;
+        el.btnFlipNeck.textContent = state.highAtTop ? "High c# Top (Tab)" : "Low C# Top (POV)";
+      });
+
+      el.neckCanvas.addEventListener("pointerdown", (e) => onFretboardPointer(el.neckCanvas, e.clientX, e.clientY));
+      el.scaleCanvas.addEventListener("pointerdown", (e) => onFretboardPointer(el.scaleCanvas, e.clientX, e.clientY));
+
+      el.tabScrubber.addEventListener("input", (e) => jumpToStep(Number(e.target.value), false));
+      el.btnSetA.addEventListener("click", () => {
+        state.loopA = state.currentStep;
+        if (state.loopB < state.loopA) state.loopB = state.loopA;
+        updateTabLoopStyles();
+        setStatus(`Loop A set to Step ${state.loopA + 1}`);
+      });
+      el.btnSetB.addEventListener("click", () => {
+        state.loopB = state.currentStep;
+        if (state.loopA > state.loopB) state.loopA = state.loopB;
+        updateTabLoopStyles();
+        setStatus(`Loop B set to Step ${state.loopB + 1}`);
+      });
+      el.btnResetAB.addEventListener("click", () => {
+        state.loopA = 0;
+        state.loopB = getSteps().length - 1;
+        updateTabLoopStyles();
+        setStatus("A-B Loop reset to full section");
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        if (e.code === "Space") { e.preventDefault(); setPlaying(!state.isPlaying); }
+        else if (e.code === "ArrowRight") { e.preventDefault(); stepDelta(1); }
+        else if (e.code === "ArrowLeft") { e.preventDefault(); stepDelta(-1); }
+        else if (e.key === "w" || e.key === "W") { el.btnWait.click(); }
+        else if (e.key === "l" || e.key === "L") { el.btnLoop.click(); }
+      });
+
+      buildTunerBar();
+      setSpeed(100);
+      selectSection("full_song");
+      setViewMode("neck");
+      requestAnimationFrame(animLoop);
+    })();
+  </script>
+</body>
+</html>
