@@ -234,7 +234,7 @@
               GORGOROTH — <span class="text-red-500">RADIX MALORUM</span>
             </h1>
             <span class="text-xs font-mono px-2 py-0.5 rounded bg-red-950/90 border border-red-800 text-red-300 font-bold">
-              C# STD · 210 BPM
+              C# STD · 211 BPM
             </span>
           </div>
           <p class="text-xs text-zinc-400 mt-0.5 truncate">
@@ -498,16 +498,17 @@
       const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
       const CSHARP_INTERVALS = {
-        0:  { deg: "1",  label: "1 (Root C#)",        type: "root" },
-        1:  { deg: "b2", label: "b2 (Phrygian D)",    type: "phrygian" },
-        2:  { deg: "2",  label: "2 (Maj 2nd D#)",     type: "passing" },
-        3:  { deg: "b3", label: "b3 (Min 3rd E)",     type: "scale" },
-        4:  { deg: "3",  label: "3 (Phryg Dom F)",    type: "phrygian" },
-        5:  { deg: "4",  label: "4 (Perf 4th F#)",    type: "scale" },
-        6:  { deg: "b5", label: "b5 (Tritone G)",     type: "tritone" },
-        7:  { deg: "5",  label: "5 (Perf 5th G#)",    type: "scale" },
-        8:  { deg: "b6", label: "b6 (Min 6th A)",     type: "scale" },
-        10: { deg: "b7", label: "b7 (Min 7th B)",     type: "scale" }
+        0:  { deg: "1",  label: "1 (Root C#)",         type: "root" },
+        1:  { deg: "b2", label: "b2 (Phrygian D)",     type: "phrygian" },
+        2:  { deg: "2",  label: "2 (Maj 2nd D#)",      type: "scale" },
+        3:  { deg: "b3", label: "b3 (Min 3rd E)",      type: "scale" },
+        4:  { deg: "3",  label: "3 (Phryg Dom F)",     type: "phrygian" },
+        5:  { deg: "4",  label: "4 (Perf 4th F#)",     type: "scale" },
+        6:  { deg: "b5", label: "b5 (Tritone G)",      type: "tritone" },
+        7:  { deg: "5",  label: "5 (Perf 5th G#)",     type: "scale" },
+        8:  { deg: "b6", label: "b6 (Min 6th A)",      type: "scale" },
+        10: { deg: "b7", label: "b7 (Min 7th B)",      type: "scale" },
+        11: { deg: "7",  label: "7 (Harmonic Min B#)", type: "phrygian" }
       };
 
       function midiToName(midi, withOct = true) {
@@ -521,38 +522,37 @@
         return CSHARP_INTERVALS[semi] || { deg: "", label: `${midiToName(midi, false)} (Chromatic)`, type: "other" };
       }
 
-      // Section 1: Opening Clipped C#m Tremolo Riff + Sharp Power Chord Stops (Anatomically accurate fingerings!)
+      // Helper to generate 4-note 16th-note tremolo groups cleanly
+      function make16thGroup(s, fret, finger, tech, { barStart = false, pm = true, pmEnd = false, groove = "none", bass = 37 } = {}) {
+        return [0, 1, 2, 3].map((i) => ({
+          barStart: barStart && i === 0,
+          beatStart: i === 0,
+          pm: pm,
+          pmEnd: pm && pmEnd && i === 3,
+          dur: 0.25,
+          groove: groove,
+          bass: bass,
+          notes: [{ s, fret, finger, label: String(fret), tech: pm ? `P.M. ${tech}` : tech }]
+        }));
+      }
+
+      // Section 1: EXACT Songsterr Bars 1–2 (♩ = 211, C# Standard, 16th-note ascending C# Harmonic Minor)
+      // Bar 1 (P.M.): C# 0-0-0-0 | F# 7-7-7-7 | F# 9-9-9-9 | F# 10-10-10-10
+      // Bar 2:        B  7-7-7-7 (P.M.) | B 9-9-9-9 (P.M.) | B 10-10-10-10 (P.M.|) | E 8-8-8-8 (OPEN!)
       const OPENING_STEPS = [
-        // Bar 1: C#2 pedal tremolo into G#2 -> A2 -> G#2 -> E2 -> F#2
-        { barStart: true, dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0", tech: "Tremolo C#2" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0", tech: "Tremolo C#2" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2 (5)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2 (5)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 3, finger: 2, label: "3", tech: "Tremolo A2 (b6)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 3, finger: 2, label: "3", tech: "Tremolo E2 (b3)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 5, fret: 5, finger: 4, label: "5", tech: "Tremolo F#2 (4)" }] },
-        // Bar 2: Sharp clipped staccato power chords (G#5 -> A5 -> G#5 -> Phrygian D5)
-        { barStart: true, dur: 0.50, groove: "accent", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Staccato G#5" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "Staccato G#5" }] },
-        { dur: 0.50, groove: "accent", bass: 45, notes: [{ s: 5, fret: 8, finger: 1, label: "8", tech: "Staccato A5" }, { s: 4, fret: 10, finger: 3, label: "10", tech: "Staccato A5" }] },
-        { dur: 0.50, groove: "accent", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Staccato G#5" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "Staccato G#5" }] },
-        { dur: 0.50, groove: "accent", bass: 38, notes: [{ s: 5, fret: 1, finger: 1, label: "1", tech: "Phrygian D5 (b2)" }, { s: 4, fret: 3, finger: 3, label: "3", tech: "Phrygian D5 (b2)" }] },
-        // Bar 3: High F#-string tremolo answer (C#3 -> D3 -> E3 -> D3 -> C#3 -> B2 -> G#2)
-        { barStart: true, dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Tremolo C#3" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Tremolo C#3" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 8, finger: 2, label: "8", tech: "Tremolo D3 (b2)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 10, finger: 4, label: "10", tech: "Tremolo E3 (b3)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 8, finger: 2, label: "8", tech: "Tremolo D3 (b2)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Tremolo C#3" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 5, finger: 1, label: "5", tech: "Slide B2 (b7)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 2, finger: 1, label: "2", tech: "Tremolo G#2 (5)" }] },
-        // Bar 4: Tritone descent G5 -> F#5 -> C#5 Ring
-        { barStart: true, dur: 0.50, groove: "accent", bass: 43, notes: [{ s: 5, fret: 6, finger: 1, label: "6", tech: "Tritone G5 (b5)" }, { s: 4, fret: 8, finger: 3, label: "8", tech: "Tritone G5 (b5)" }] },
-        { dur: 0.50, groove: "accent", bass: 42, notes: [{ s: 5, fret: 5, finger: 1, label: "5", tech: "F#5 (4)" }, { s: 4, fret: 7, finger: 3, label: "7", tech: "F#5 (4)" }] },
-        { dur: 1.00, groove: "accent", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0~", tech: "C#5 Ring" }, { s: 4, fret: 2, finger: 1, label: "2", tech: "C#5 Ring" }] }
+        // Bar 1
+        ...make16thGroup(5, 0,  0, "Tremolo C#2 (1)",  { barStart: true, pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(4, 7,  1, "Tremolo C#3 (1)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
+        ...make16thGroup(4, 9,  3, "Tremolo D#3 (2)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
+        // Bar 2
+        ...make16thGroup(3, 7,  1, "Tremolo F#3 (4)",  { barStart: true,  pm: true, groove: "none", bass: 0 }),
+        ...make16thGroup(3, 9,  3, "Tremolo G#3 (5)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
+        ...make16thGroup(3, 10, 4, "Tremolo A3 (b6)",  { barStart: false, pm: true, pmEnd: true, groove: "none", bass: 0 }),
+        ...make16thGroup(2, 8,  2, "Open B#3 (Harm 7)",{ barStart: false, pm: false, groove: "none", bass: 0 })
       ];
 
-      // Section 2: 210 BPM Blast-Beat Verse
+      // Section 2: 211 BPM Blast-Beat Verse
       const VERSE_STEPS = [
         { barStart: true, dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Blast G#2" }] },
         { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Blast G#2" }] },
@@ -596,22 +596,22 @@
       const SECTIONS = {
         full_song: {
           title: "Full Track",
-          tip: "Full arrangement · Opening Tremolo → Blast Verse → Anthemic Chorus → Solo",
+          tip: "Bars 1–2 (Songsterr C# Harmonic Minor P.M. intro) → Blast Verse → Chorus → Solo",
           steps: [
-            ...OPENING_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "1. OPENING" : "" })),
+            ...OPENING_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "BAR 1 (P.M.)" : (i === 16 ? "BAR 2" : "") })),
             ...VERSE_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "2. BLAST VERSE" : "" })),
             ...CHORUS_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "3. CHORUS" : "" })),
             ...SOLO_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "4. LEAD SOLO" : "" }))
           ]
         },
         intro: {
-          title: "1. Opening Riff",
-          tip: "Clipped C#m tremolo (0-2-3-2) into staccato G#5 → A5 → G#5 → Phrygian D5 stops",
-          steps: OPENING_STEPS
+          title: "1. Opening Riff (Bars 1–2)",
+          tip: "Songsterr Bars 1–2 (♩=211): P.M. C#:0 → F#:7-9-10 → B:7-9-10 → Open E:8 (16th-note tremolo)",
+          steps: OPENING_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "BAR 1" : (i === 16 ? "BAR 2" : "") }))
         },
         verse: {
           title: "2. Blast Verse",
-          tip: "210 BPM blast-beat tremolo climb G#m → C#m resolving through A5 → E5 → D5 → C#5",
+          tip: "211 BPM blast-beat tremolo climb G#m → C#m resolving through A5 → E5 → D5 → C#5",
           steps: VERSE_STEPS
         },
         chorus: {
@@ -626,7 +626,7 @@
         }
       };
 
-      const BASE_BPM = 210;
+      const BASE_BPM = 211;
 
       /* ============================================================
          2. STATE
@@ -840,13 +840,16 @@
         const endMidi = targetFret !== null ? STRING_MIDI[s] + targetFret : midi;
         const fEnd = 440 * Math.pow(2, (endMidi - 69) / 12);
 
-        const isStaccato = tech.includes("Staccato") || tech.includes("PM");
+        const isPM = tech.includes("P.M.") || tech.includes("PM");
+        const isStaccato = isPM || tech.includes("Staccato");
         const isBend = tech.includes("Bend") || tech.includes("b15");
         const isVibrato = tech.includes("Vibrato") || tech.includes("~");
 
-        const dur = isStaccato
-          ? Math.max(0.08, Math.min(0.18, durSec * 0.72))
-          : Math.max(0.14, Math.min(durSec * 1.25, 1.55));
+        const dur = isPM
+          ? Math.max(0.055, Math.min(0.095, durSec * 0.85))
+          : (isStaccato
+            ? Math.max(0.08, Math.min(0.18, durSec * 0.72))
+            : Math.max(0.14, Math.min(durSec * 1.25, 1.55)));
 
         // Plucked string voice: Sawtooth body + Triangle fundamental + subtle octave shimmer
         const oscBody = audioCtx.createOscillator();
@@ -1326,10 +1329,17 @@
         const labelCol = document.createElement("div");
         labelCol.className = "sticky left-0 z-10 bg-zinc-950 border-r border-zinc-700 pr-2.5 flex flex-col shrink-0";
         const hasTags = steps.some(s => s.sectionTag);
+        const hasPM = steps.some(s => s.pm);
         if (hasTags) {
           const tagPad = document.createElement("div");
           tagPad.className = "h-5";
           labelCol.appendChild(tagPad);
+        }
+        if (hasPM) {
+          const pmPad = document.createElement("div");
+          pmPad.className = "h-4 flex items-center justify-end text-xs font-bold text-zinc-400";
+          pmPad.textContent = "P.M.";
+          labelCol.appendChild(pmPad);
         }
         for (let s = 0; s < 6; s++) {
           const lbl = document.createElement("div");
@@ -1351,6 +1361,12 @@
             tagCell.className = "h-5 px-1 text-xs font-bold text-red-400 whitespace-nowrap overflow-visible";
             tagCell.textContent = step.sectionTag || "";
             col.appendChild(tagCell);
+          }
+          if (hasPM) {
+            const pmCell = document.createElement("div");
+            pmCell.className = "h-4 flex items-center justify-center text-xs font-mono text-zinc-400";
+            pmCell.textContent = step.pm ? (step.pmEnd ? "--|" : "----") : "";
+            col.appendChild(pmCell);
           }
 
           for (let s = 0; s < 6; s++) {
@@ -2067,7 +2083,7 @@
 
       buildTunerBar();
       setSpeed(100);
-      selectSection("full_song");
+      selectSection("intro");
       setViewMode("neck");
       requestAnimationFrame(animLoop);
     })();
