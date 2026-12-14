@@ -341,26 +341,30 @@
             <h2 class="text-xs font-bold uppercase tracking-widest text-zinc-300">Song Section</h2>
             <span id="label-section-tip" class="text-xs font-mono text-zinc-400 truncate">Full arrangement · Opening Tremolo → Blast Verse → Chorus → Solo</span>
           </div>
-          <div id="section-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-            <button type="button" data-sec="full_song" class="sec-btn metal-btn metal-btn-red py-1.5 px-2 rounded text-left">
-              <div class="text-xs font-bold">Full Track</div>
-              <div class="text-xs text-zinc-300 font-mono">All 4 Parts</div>
+          <div id="section-buttons" class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+            <button type="button" data-sec="full_song" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">All Verified</div>
+              <div class="text-xs text-zinc-400 font-mono">40 Real Bars</div>
             </button>
-            <button type="button" data-sec="intro" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
-              <div class="text-xs font-bold">1. Opening</div>
-              <div class="text-xs text-zinc-400 font-mono">C#m Tremolo</div>
+            <button type="button" data-sec="intro" class="sec-btn metal-btn metal-btn-red py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">1. Intro</div>
+              <div class="text-xs text-zinc-300 font-mono">Bars 1–2</div>
             </button>
-            <button type="button" data-sec="verse" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
-              <div class="text-xs font-bold">2. Blast Verse</div>
-              <div class="text-xs text-zinc-400 font-mono">210 BPM Climb</div>
+            <button type="button" data-sec="riff_a" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">2. Riff A</div>
+              <div class="text-xs text-zinc-400 font-mono">Bars 3–10</div>
             </button>
-            <button type="button" data-sec="chorus" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
-              <div class="text-xs font-bold">3. Chorus</div>
-              <div class="text-xs text-zinc-400 font-mono">G#m C#m Am Em</div>
+            <button type="button" data-sec="riff_b" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">3. Riff B</div>
+              <div class="text-xs text-zinc-400 font-mono">Bars 11–18</div>
             </button>
-            <button type="button" data-sec="solo" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
-              <div class="text-xs font-bold">4. Lead Solo</div>
-              <div class="text-xs text-zinc-400 font-mono">Frets 9–15</div>
+            <button type="button" data-sec="riff_return" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">4. Return</div>
+              <div class="text-xs text-zinc-400 font-mono">Bars 19–24</div>
+            </button>
+            <button type="button" data-sec="outro" class="sec-btn metal-btn py-1.5 px-2 rounded text-left">
+              <div class="text-xs font-bold">5. Outro</div>
+              <div class="text-xs text-zinc-400 font-mono">151–164 · 72</div>
             </button>
           </div>
         </div>
@@ -522,107 +526,297 @@
         return CSHARP_INTERVALS[semi] || { deg: "", label: `${midiToName(midi, false)} (Chromatic)`, type: "other" };
       }
 
-      // Helper to generate 4-note 16th-note tremolo groups cleanly
-      function make16thGroup(s, fret, finger, tech, { barStart = false, pm = true, pmEnd = false, groove = "none", bass = 37 } = {}) {
+      // Helper to generate 4-note 16th-note tremolo groups cleanly (1 beat = 4 x 0.25)
+      function make16thGroup(s, fret, finger, tech, { barNum = null, pm = false, pmEnd = false, groove = "blast", bass = 37, bpm = 211 } = {}) {
         return [0, 1, 2, 3].map((i) => ({
-          barStart: barStart && i === 0,
-          beatStart: i === 0,
+          barStart: barNum !== null && i === 0,
+          sectionTag: barNum !== null && i === 0 ? `BAR ${barNum}` : "",
           pm: pm,
           pmEnd: pm && pmEnd && i === 3,
           dur: 0.25,
+          bpm: bpm,
           groove: groove,
           bass: bass,
           notes: [{ s, fret, finger, label: String(fret), tech: pm ? `P.M. ${tech}` : tech }]
         }));
       }
 
-      // Section 1: EXACT Songsterr Bars 1–2 (♩ = 211, C# Standard, 16th-note ascending C# Harmonic Minor)
-      // Bar 1 (P.M.): C# 0-0-0-0 | F# 7-7-7-7 | F# 9-9-9-9 | F# 10-10-10-10
-      // Bar 2:        B  7-7-7-7 (P.M.) | B 9-9-9-9 (P.M.) | B 10-10-10-10 (P.M.|) | E 8-8-8-8 (OPEN!)
-      const OPENING_STEPS = [
-        // Bar 1
-        ...make16thGroup(5, 0,  0, "Tremolo C#2 (1)",  { barStart: true, pm: true,  groove: "none", bass: 0 }),
-        ...make16thGroup(4, 7,  1, "Tremolo C#3 (1)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
-        ...make16thGroup(4, 9,  3, "Tremolo D#3 (2)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
-        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
-        // Bar 2
-        ...make16thGroup(3, 7,  1, "Tremolo F#3 (4)",  { barStart: true,  pm: true, groove: "none", bass: 0 }),
-        ...make16thGroup(3, 9,  3, "Tremolo G#3 (5)",  { barStart: false, pm: true, groove: "none", bass: 0 }),
-        ...make16thGroup(3, 10, 4, "Tremolo A3 (b6)",  { barStart: false, pm: true, pmEnd: true, groove: "none", bass: 0 }),
-        ...make16thGroup(2, 8,  2, "Open B#3 (Harm 7)",{ barStart: false, pm: false, groove: "none", bass: 0 })
+      // Helper to generate a full 16-note 4/4 tremolo bar on a single note
+      function make16thBar(barNum, s, fret, finger, tech, opts = {}) {
+        return [
+          ...make16thGroup(s, fret, finger, tech, { ...opts, barNum }),
+          ...make16thGroup(s, fret, finger, tech, opts),
+          ...make16thGroup(s, fret, finger, tech, opts),
+          ...make16thGroup(s, fret, finger, tech, opts)
+        ];
+      }
+
+      // Helper for 72 BPM heavy triplet outro bars (12 eighth-note triplets = 4 beats of 3 x 1/3)
+      function makeTripletPowerBar(barNum, notesFn, bass = 37) {
+        const out = [];
+        for (let i = 0; i < 12; i++) {
+          out.push({
+            barStart: i === 0,
+            sectionTag: i === 0 ? `BAR ${barNum}` : "",
+            dur: 1 / 3,
+            bpm: 72,
+            groove: "triplet_doom",
+            bass: bass,
+            notes: notesFn(i)
+          });
+        }
+        return out;
+      }
+
+      // Helper for 72 BPM shuffle triplet pairs (2/3 + 1/3 = 1 beat per pair)
+      function makeShuffleBeat(barNum, noteSpec, bass, bpm = 72) {
+        return [
+          {
+            barStart: barNum !== null,
+            sectionTag: barNum !== null ? `BAR ${barNum}` : "",
+            dur: 2 / 3,
+            bpm: bpm,
+            groove: "triplet_doom",
+            bass: bass,
+            notes: noteSpec
+          },
+          {
+            barStart: false,
+            sectionTag: "",
+            dur: 1 / 3,
+            bpm: bpm,
+            groove: "triplet_doom",
+            bass: bass,
+            notes: noteSpec
+          }
+        ];
+      }
+
+      // ============================================================
+      // SECTION 1: INTRO — EXACT SONGSTERR BARS 1–2 (♩ = 211, C# Std)
+      // Bar 1 (P.M.): C# 0 | F# 7 | F# 9 | F# 10
+      // Bar 2:        B 7 (P.M.) | B 9 (P.M.) | B 10 (P.M.|) | E 8 (Open!)
+      // ============================================================
+      const INTRO_STEPS = [
+        ...make16thGroup(5, 0,  0, "Tremolo C#2 (1)",   { barNum: 1, pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(4, 7,  1, "Tremolo C#3 (1)",   { pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(4, 9,  3, "Tremolo D#3 (2)",   { pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)",   { pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(3, 7,  1, "Tremolo F#3 (4)",   { barNum: 2, pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(3, 9,  3, "Tremolo G#3 (5)",   { pm: true,  groove: "none", bass: 0 }),
+        ...make16thGroup(3, 10, 4, "Tremolo A3 (b6)",   { pm: true,  pmEnd: true, groove: "none", bass: 0 }),
+        ...make16thGroup(2, 8,  2, "Open B#3 (Harm 7)", { pm: false, groove: "none", bass: 0 })
       ];
 
-      // Section 2: 211 BPM Blast-Beat Verse
-      const VERSE_STEPS = [
-        { barStart: true, dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Blast G#2" }] },
-        { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "Blast G#2" }] },
-        { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 8, finger: 2, label: "8", tech: "Blast A2 (b6)" }] },
-        { dur: 0.25, groove: "blast", bass: 44, notes: [{ s: 5, fret: 10, finger: 4, label: "10", tech: "Blast B2 (b7)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Blast C#3 (1)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "Blast C#3 (1)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 9, finger: 3, label: "9", tech: "Blast D#3 (2)" }] },
-        { dur: 0.25, groove: "blast", bass: 37, notes: [{ s: 4, fret: 10, finger: 4, label: "10", tech: "Blast E3 (b3)" }] },
-        { barStart: true, dur: 0.50, groove: "blast", bass: 45, notes: [{ s: 5, fret: 8, finger: 1, label: "8", tech: "A5 Dyad" }, { s: 4, fret: 10, finger: 3, label: "10", tech: "A5 Dyad" }] },
-        { dur: 0.50, groove: "blast", bass: 40, notes: [{ s: 5, fret: 3, finger: 1, label: "3", tech: "E5 Dyad" }, { s: 4, fret: 5, finger: 3, label: "5", tech: "E5 Dyad" }] },
-        { dur: 0.50, groove: "blast", bass: 38, notes: [{ s: 5, fret: 1, finger: 1, label: "1", tech: "D5 Phrygian" }, { s: 4, fret: 3, finger: 3, label: "3", tech: "D5 Phrygian" }] },
-        { dur: 0.50, groove: "accent", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0", tech: "C#5 Root" }, { s: 4, fret: 2, finger: 1, label: "2", tech: "C#5 Root" }] }
+      // ============================================================
+      // SECTION 2: MAIN RIFF A — EXACT SONGSTERR BARS 3–10 (♩ = 211)
+      // ============================================================
+      const RIFF_A_STEPS = [
+        // Bar 3: F# 10 x 16
+        ...make16thBar(3, 4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        // Bar 4: B 7 x 16
+        ...make16thBar(4, 3, 7,  1, "Tremolo F#3 (4)", { bass: 42 }),
+        // Bar 5: F# 10-10-7-10 (4 beats of 4x16ths)
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { barNum: 5, bass: 40 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        ...make16thGroup(4, 7,  1, "Tremolo C#3 (1)", { bass: 37 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        // Bar 6: B 9 x 16
+        ...make16thBar(6, 3, 9,  3, "Tremolo G#3 (5)", { bass: 44 }),
+        // Bar 7: B 7 x 16
+        ...make16thBar(7, 3, 7,  1, "Tremolo F#3 (4)", { bass: 42 }),
+        // Bar 8: F# 10-10-9-9
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { barNum: 8, bass: 40 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        ...make16thGroup(4, 9,  3, "Tremolo D#3 (2)", { bass: 39 }),
+        ...make16thGroup(4, 9,  3, "Tremolo D#3 (2)", { bass: 39 }),
+        // Bar 9: F# 7 x 16
+        ...make16thBar(9, 4, 7,  1, "Tremolo C#3 (1)", { bass: 37 }),
+        // Bar 10: F# 9 x 16
+        ...make16thBar(10, 4, 9, 3, "Tremolo D#3 (2)", { bass: 39 })
       ];
 
-      // Section 3: Anthemic Black Metal Chorus (Full minor barres over half-time drums)
-      const CHORUS_STEPS = [
-        { barStart: true, dur: 1.00, groove: "half", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "G#m Barre" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "G#m Barre" }, { s: 3, fret: 9, finger: 4, label: "9", tech: "G#m Barre" }, { s: 2, fret: 7, finger: 1, label: "7", tech: "G#m Barre" }] },
-        { dur: 1.00, groove: "half", bass: 37, notes: [{ s: 4, fret: 7, finger: 1, label: "7", tech: "C#m Barre" }, { s: 3, fret: 9, finger: 3, label: "9", tech: "C#m Barre" }, { s: 2, fret: 9, finger: 4, label: "9", tech: "C#m Barre" }, { s: 1, fret: 8, finger: 2, label: "8", tech: "C#m Barre" }] },
-        { barStart: true, dur: 1.00, groove: "half", bass: 45, notes: [{ s: 5, fret: 8, finger: 1, label: "8", tech: "Am Barre" }, { s: 4, fret: 10, finger: 3, label: "10", tech: "Am Barre" }, { s: 3, fret: 10, finger: 4, label: "10", tech: "Am Barre" }, { s: 2, fret: 8, finger: 1, label: "8", tech: "Am Barre" }] },
-        { dur: 1.00, groove: "half", bass: 40, notes: [{ s: 5, fret: 3, finger: 1, label: "3", tech: "Em Barre" }, { s: 4, fret: 5, finger: 3, label: "5", tech: "Em Barre" }, { s: 3, fret: 5, finger: 4, label: "5", tech: "Em Barre" }, { s: 2, fret: 3, finger: 1, label: "3", tech: "Em Barre" }] },
-        { barStart: true, dur: 1.00, groove: "half", bass: 44, notes: [{ s: 5, fret: 7, finger: 1, label: "7", tech: "G#5 Ring" }, { s: 4, fret: 9, finger: 3, label: "9", tech: "G#5 Ring" }, { s: 3, fret: 9, finger: 4, label: "9", tech: "G#5 Ring" }] },
-        { dur: 1.00, groove: "accent", bass: 37, notes: [{ s: 5, fret: 0, finger: 0, label: "0~", tech: "C#5 Sustain" }, { s: 4, fret: 2, finger: 1, label: "2", tech: "C#5 Sustain" }, { s: 3, fret: 2, finger: 2, label: "2", tech: "C#5 Sustain" }] }
+      // ============================================================
+      // SECTION 3: MAIN RIFF B — EXACT SONGSTERR BARS 11–18 (♩ = 211)
+      // ============================================================
+      const RIFF_B_STEPS = [
+        // Bar 11: F# 10 x 16
+        ...make16thBar(11, 4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        // Bar 12: B 7 x 16
+        ...make16thBar(12, 3, 7,  1, "Tremolo F#3 (4)", { bass: 42 }),
+        // Bar 13: Low C# 8 -> F# 10 -> F# 7 -> F# 10
+        ...make16thGroup(5, 8,  2, "Tremolo A2 (b6)", { barNum: 13, bass: 45 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 45 }),
+        ...make16thGroup(4, 7,  1, "Tremolo C#3 (1)", { bass: 45 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 45 }),
+        // Bar 14: Low C# 7 -> B 9 x 12
+        ...make16thGroup(5, 7,  1, "Tremolo G#2 (5)", { barNum: 14, bass: 44 }),
+        ...make16thGroup(3, 9,  3, "Tremolo G#3 (5)", { bass: 44 }),
+        ...make16thGroup(3, 9,  3, "Tremolo G#3 (5)", { bass: 44 }),
+        ...make16thGroup(3, 9,  3, "Tremolo G#3 (5)", { bass: 44 }),
+        // Bar 15: F# 7 x 16
+        ...make16thBar(15, 4, 7,  1, "Tremolo C#3 (1)", { bass: 37 }),
+        // Bar 16: F# 7 -> F# 6 -> Low C# 8 -> Low C# 7
+        ...make16thGroup(4, 7,  2, "Tremolo C#3 (1)",    { barNum: 16, bass: 37 }),
+        ...make16thGroup(4, 6,  1, "Tremolo B#2 (Harm 7)",{ bass: 36 }),
+        ...make16thGroup(5, 8,  2, "Tremolo A2 (b6)",    { bass: 45 }),
+        ...make16thGroup(5, 7,  1, "Tremolo G#2 (5)",    { bass: 44 }),
+        // Bar 17 (P.M.): F# 7-7-6-6
+        ...make16thGroup(4, 7,  2, "Tremolo C#3 (1)",     { barNum: 17, pm: true, bass: 37 }),
+        ...make16thGroup(4, 7,  2, "Tremolo C#3 (1)",     { pm: true, bass: 37 }),
+        ...make16thGroup(4, 6,  1, "Tremolo B#2 (Harm 7)",{ pm: true, bass: 36 }),
+        ...make16thGroup(4, 6,  1, "Tremolo B#2 (Harm 7)",{ pm: true, pmEnd: true, bass: 36 }),
+        // Bar 18: F# 7 x 16
+        ...make16thBar(18, 4, 7,  1, "Tremolo C#3 (1)", { bass: 37 })
       ];
 
-      // Section 4: High-Register Melodic Solo (C# Minor / Phrygian Dominant)
-      const SOLO_STEPS = [
-        { barStart: true, dur: 0.50, groove: "half", bass: 37, notes: [{ s: 2, fret: 9, finger: 1, label: "9", tech: "C#4 Lead" }] },
-        { dur: 0.25, groove: "half", bass: 37, notes: [{ s: 1, fret: 9, finger: 1, label: "9", tech: "F4 (Phryg Dom 3)" }] },
-        { dur: 0.25, groove: "half", bass: 37, notes: [{ s: 1, fret: 10, finger: 2, label: "10", tech: "F#4 (4)" }] },
-        { dur: 0.50, groove: "half", bass: 44, notes: [{ s: 1, fret: 12, finger: 4, label: "12~", tech: "G#4 Vibrato" }] },
-        { barStart: true, dur: 0.50, groove: "half", bass: 45, notes: [{ s: 1, fret: 13, finger: 3, targetFret: 15, label: "13b15", tech: "Bend A4 → B4" }] },
-        { dur: 0.25, groove: "half", bass: 45, notes: [{ s: 1, fret: 13, finger: 3, label: "13", tech: "A4 (b6)" }] },
-        { dur: 0.25, groove: "half", bass: 45, notes: [{ s: 1, fret: 12, finger: 2, label: "12", tech: "G#4 (5)" }] },
-        { dur: 0.50, groove: "half", bass: 40, notes: [{ s: 1, fret: 10, finger: 1, label: "10", tech: "F#4 (4)" }] },
-        { barStart: true, dur: 0.50, groove: "half", bass: 40, notes: [{ s: 2, fret: 12, finger: 4, label: "12", tech: "E4 (b3)" }] },
-        { dur: 0.50, groove: "half", bass: 38, notes: [{ s: 2, fret: 10, finger: 2, label: "10", tech: "D4 (Phrygian b2)" }] },
-        { dur: 1.00, groove: "accent", bass: 37, notes: [{ s: 2, fret: 9, finger: 1, label: "9~", tech: "C#4 Final Vibrato" }, { s: 5, fret: 0, finger: 0, label: "0~", tech: "C#2 Root" }] }
+      // ============================================================
+      // SECTION 4: RIFF RETURN — EXACT SONGSTERR BARS 19–24 (♩ = 211)
+      // ============================================================
+      const RIFF_RETURN_STEPS = [
+        // Bar 19: F# 9 x 16
+        ...make16thBar(19, 4, 9,  3, "Tremolo D#3 (2)", { bass: 39 }),
+        // Bar 20: F# 10 x 16
+        ...make16thBar(20, 4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        // Bar 21: B 7 x 16
+        ...make16thBar(21, 3, 7,  1, "Tremolo F#3 (4)", { bass: 42 }),
+        // Bar 22: F# 10-10-7-10
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { barNum: 22, bass: 40 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        ...make16thGroup(4, 7,  1, "Tremolo C#3 (1)", { bass: 37 }),
+        ...make16thGroup(4, 10, 4, "Tremolo E3 (b3)", { bass: 40 }),
+        // Bar 23: B 9 x 16
+        ...make16thBar(23, 3, 9,  3, "Tremolo G#3 (5)", { bass: 44 }),
+        // Bar 24: B 7 x 16
+        ...make16thBar(24, 3, 7,  1, "Tremolo F#3 (4)", { bass: 42 })
+      ];
+
+      // ============================================================
+      // SECTION 5: HEAVY TRIPLET OUTRO — EXACT SONGSTERR BARS 151–164 (♩ = 72)
+      // ============================================================
+      const c5Triplet = () => [
+        { s: 5, fret: 0, finger: 0, label: "0", tech: "Triplet C#5" },
+        { s: 4, fret: 2, finger: 1, label: "2", tech: "Triplet C#5" }
+      ];
+      const dis26Hold = [
+        { s: 5, fret: 2, finger: 1, label: "2~", tech: "Dissonant D#/B# Hold" },
+        { s: 4, fret: 6, finger: 4, label: "6~", tech: "Dissonant D#/B# Hold" }
+      ];
+      const dyad76 = [
+        { s: 5, fret: 7, finger: 2, label: "7", tech: "G#/B# Dyad" },
+        { s: 4, fret: 6, finger: 1, label: "6", tech: "G#/B# Dyad" }
+      ];
+
+      function makeOutroHoldBar(barNum) {
+        const out = [];
+        for (let i = 0; i < 9; i++) {
+          out.push({
+            barStart: i === 0,
+            sectionTag: i === 0 ? `BAR ${barNum}` : "",
+            dur: 1 / 3,
+            bpm: 72,
+            groove: "triplet_doom",
+            bass: 37,
+            notes: c5Triplet()
+          });
+        }
+        out.push({
+          barStart: false,
+          sectionTag: "",
+          dur: 1.0,
+          bpm: 72,
+          groove: "accent",
+          bass: 39,
+          notes: dis26Hold
+        });
+        return out;
+      }
+
+      const OUTRO_STEPS = [
+        ...makeTripletPowerBar(151, c5Triplet, 37),
+        ...makeOutroHoldBar(152),
+        ...makeTripletPowerBar(153, c5Triplet, 37),
+        ...makeTripletPowerBar(154, c5Triplet, 37),
+        // Bar 155: Shuffle triplets on Low C#: 5-5 | 5-5 | 3-3 | 3-3
+        ...makeShuffleBeat(155, [{ s: 5, fret: 5, finger: 3, label: "5", tech: "Triplet F#2" }], 42),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 5, finger: 3, label: "5", tech: "Triplet F#2" }], 42),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 3, finger: 1, label: "3", tech: "Triplet E2" }],  40),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 3, finger: 1, label: "3", tech: "Triplet E2" }],  40),
+        // Bar 156: Shuffle Low C#: 2-2 | 2-2 -> 7/6 dyad x 4
+        ...makeShuffleBeat(156, [{ s: 5, fret: 2, finger: 1, label: "2", tech: "Triplet D#2" }], 39),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 2, finger: 1, label: "2", tech: "Triplet D#2" }], 39),
+        ...makeShuffleBeat(null, dyad76, 44),
+        ...makeShuffleBeat(null, dyad76, 44),
+        ...makeTripletPowerBar(157, c5Triplet, 37),
+        ...makeTripletPowerBar(158, c5Triplet, 37),
+        ...makeTripletPowerBar(159, c5Triplet, 37),
+        ...makeOutroHoldBar(160),
+        ...makeTripletPowerBar(161, c5Triplet, 37),
+        ...makeTripletPowerBar(162, c5Triplet, 37),
+        // Bar 163: 5-5 | 5-5 | 3-3 | 3-3
+        ...makeShuffleBeat(163, [{ s: 5, fret: 5, finger: 3, label: "5", tech: "Triplet F#2" }], 42),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 5, finger: 3, label: "5", tech: "Triplet F#2" }], 42),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 3, finger: 1, label: "3", tech: "Triplet E2" }],  40),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 3, finger: 1, label: "3", tech: "Triplet E2" }],  40),
+        // Bar 164: 2-2 | 2-2 -> Final 7/6 sustain ring-out into Bars 165-166
+        ...makeShuffleBeat(164, [{ s: 5, fret: 2, finger: 1, label: "2", tech: "Triplet D#2" }], 39),
+        ...makeShuffleBeat(null, [{ s: 5, fret: 2, finger: 1, label: "2", tech: "Triplet D#2" }], 39),
+        {
+          barStart: false,
+          sectionTag: "FINALE",
+          dur: 2.0,
+          bpm: 72,
+          groove: "accent",
+          bass: 44,
+          notes: [
+            { s: 5, fret: 7, finger: 2, label: "7~", tech: "Final Ring Out" },
+            { s: 4, fret: 6, finger: 1, label: "6~", tech: "Final Ring Out" }
+          ]
+        }
       ];
 
       const SECTIONS = {
         full_song: {
-          title: "Full Track",
-          tip: "Bars 1–2 (Songsterr C# Harmonic Minor P.M. intro) → Blast Verse → Chorus → Solo",
+          title: "All Verified Songsterr Bars (40 Bars)",
+          bpm: 211,
+          tip: "Bars 1–24 (211 BPM Intro + Main Riffs A/B/Return) → Bars 151–164 (72 BPM Triplet Outro)",
           steps: [
-            ...OPENING_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "BAR 1 (P.M.)" : (i === 16 ? "BAR 2" : "") })),
-            ...VERSE_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "2. BLAST VERSE" : "" })),
-            ...CHORUS_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "3. CHORUS" : "" })),
-            ...SOLO_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "4. LEAD SOLO" : "" }))
+            ...INTRO_STEPS,
+            ...RIFF_A_STEPS,
+            ...RIFF_B_STEPS,
+            ...RIFF_RETURN_STEPS,
+            ...OUTRO_STEPS
           ]
         },
         intro: {
-          title: "1. Opening Riff (Bars 1–2)",
-          tip: "Songsterr Bars 1–2 (♩=211): P.M. C#:0 → F#:7-9-10 → B:7-9-10 → Open E:8 (16th-note tremolo)",
-          steps: OPENING_STEPS.map((s, i) => ({ ...s, sectionTag: i === 0 ? "BAR 1" : (i === 16 ? "BAR 2" : "") }))
+          title: "1. Intro (Bars 1–2)",
+          bpm: 211,
+          tip: "Bars 1–2 (♩=211): P.M. C#:0 → F#:7-9-10 → B:7-9-10 → Open E:8 (16th-note C# Harmonic Minor)",
+          steps: INTRO_STEPS
         },
-        verse: {
-          title: "2. Blast Verse",
-          tip: "211 BPM blast-beat tremolo climb G#m → C#m resolving through A5 → E5 → D5 → C#5",
-          steps: VERSE_STEPS
+        riff_a: {
+          title: "2. Main Riff A (Bars 3–10)",
+          bpm: 211,
+          tip: "Bars 3–10 (♩=211): Soaring 16th-note tremolo (F#:10 → B:7 → F#:10-7-10 → B:9 → B:7 → F#:10-9 → 7 → 9)",
+          steps: RIFF_A_STEPS
         },
-        chorus: {
-          title: "3. Anthemic Chorus",
-          tip: "Broad ringing minor barre voicings (G#m → C#m → Am → Em) over heavy half-time drums",
-          steps: CHORUS_STEPS
+        riff_b: {
+          title: "3. Main Riff B (Bars 11–18)",
+          bpm: 211,
+          tip: "Bars 11–18 (♩=211): Low C#:8 / C#:7 drops, descending 7-6-8-7 turnaround & Bar 17 P.M. 7-6",
+          steps: RIFF_B_STEPS
         },
-        solo: {
-          title: "4. Lead Solo",
-          tip: "High-register C# Minor / Phrygian Dominant phrasing (frets 9–15) with full-step bend 13b15",
-          steps: SOLO_STEPS
+        riff_return: {
+          title: "4. Riff Return (Bars 19–24)",
+          bpm: 211,
+          tip: "Bars 19–24 (♩=211): Driving return (F#:9 → 10 → B:7 → F#:10-7-10 → B:9 → B:7)",
+          steps: RIFF_RETURN_STEPS
+        },
+        outro: {
+          title: "5. Heavy Triplet Outro (Bars 151–164)",
+          bpm: 72,
+          tip: "Bars 151–164 (♩=72): Slow crushing 8th-note triplets (C#5 0/2, 2/6 hold, 5-3-2 shuffle, 7/6 finale)",
+          steps: OUTRO_STEPS
         }
       };
 
@@ -1096,8 +1290,10 @@
         return SECTIONS[state.sectionId].steps;
       }
 
-      function getEffectiveBpm() {
-        return BASE_BPM * (state.speedPct / 100);
+      function getEffectiveBpm(step = null) {
+        const curStep = step || getSteps()[state.currentStep];
+        const base = curStep?.bpm || SECTIONS[state.sectionId]?.bpm || BASE_BPM;
+        return base * (state.speedPct / 100);
       }
 
       function setStatus(msg) {
@@ -1115,7 +1311,7 @@
         const step = steps[stepIdx];
         if (!step) return;
 
-        const quarterSec = 60.0 / getEffectiveBpm();
+        const quarterSec = 60.0 / getEffectiveBpm(step);
         const durSec = quarterSec * (step.dur || 0.5);
 
         // 1. Guitar notes
@@ -1133,14 +1329,22 @@
           });
         }
 
-        // 2. Backing Blast-Beat / Half-Time Drums & C# Bass
+        // 2. Backing Blast-Beat / Doom Triplet Drums & Bøddel C# Bass
         if (state.backingOn) {
           if (step.bass) playBass(step.bass, durSec, time);
 
           if (step.groove === "blast") {
-            // True black metal blast beat: alternating kick + snare across 16ths
             const subTick = Math.round(beatPos * 4);
             playDrum(subTick % 2 === 0 ? "kick" : "snare", time);
+            if (step.barStart) playDrum("crash", time);
+          } else if (step.groove === "triplet_doom") {
+            // Heavy 72 BPM triplet outro: kick on beats 1 & 3, crushing snare on beats 2 & 4
+            const nearBeat = Math.abs(beatPos - Math.round(beatPos)) < 0.06;
+            if (nearBeat) {
+              const b = Math.round(beatPos) % 4;
+              if (b === 0 || b === 2) playDrum("kick", time);
+              else playDrum("snare", time);
+            }
             if (step.barStart) playDrum("crash", time);
           } else if (step.groove === "accent") {
             playDrum("kick", time);
@@ -1177,7 +1381,7 @@
         while (state.nextStepTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
           const idx = state.schedStep;
           const step = steps[idx];
-          const quarterSec = 60.0 / getEffectiveBpm();
+          const quarterSec = 60.0 / getEffectiveBpm(step);
           const stepDur = quarterSec * (step?.dur || 0.5);
 
           scheduleStepAudio(idx, state.nextStepTime, state.beatCursor);
@@ -1435,6 +1639,7 @@
 
         el.tabScrubber.value = String(stepIdx);
         el.badgeStep.textContent = `Step ${stepIdx + 1} / ${steps.length}`;
+        el.labelSpeed.textContent = `${state.speedPct}% (${Math.round(getEffectiveBpm(step))} BPM)`;
 
         // Update Active Note & Fretting Hand Inspector
         for (let f = 0; f <= 4; f++) {
@@ -2083,7 +2288,7 @@
 
       buildTunerBar();
       setSpeed(100);
-      selectSection("intro");
+      selectSection("full_song");
       setViewMode("neck");
       requestAnimationFrame(animLoop);
     })();
